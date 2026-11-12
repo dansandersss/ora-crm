@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import Image from "next/image";
 import { CalendarClock, Plus } from "lucide-react";
 import { formatDuration, formatOraDate, formatOraTime } from "@/lib/dashboard/format";
@@ -60,12 +60,11 @@ export function StationSessionCard({ station, session, onCreate, onManage }: Sta
 }
 
 function RemainingTime({ endsAt }: { endsAt: string }) {
-  const [now, setNow] = useState(() => Date.now());
-
-  useEffect(() => {
-    const interval = window.setInterval(() => setNow(Date.now()), 1_000);
-    return () => window.clearInterval(interval);
-  }, []);
+  const now = useSyncExternalStore(
+    (notify) => { const interval = window.setInterval(notify, 1_000); return () => window.clearInterval(interval); },
+    () => Date.now(),
+    () => 0,
+  );
 
   const remainingSeconds = Math.max(0, Math.ceil((new Date(endsAt).getTime() - now) / 1_000));
   return <p className="mt-3 inline-flex items-center gap-2 rounded-lg border border-[#d9a441]/25 bg-black/25 px-3 py-2 text-xs font-medium text-[#f0b54a]"><span className="text-white/46">Timp rămas</span>{formatDuration(remainingSeconds)}</p>;

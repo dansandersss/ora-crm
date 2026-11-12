@@ -1,3 +1,8 @@
-export default function StatisticsPage() {
-  return <h1 className="text-3xl font-semibold text-white/90">Statistici</h1>;
+import { connection } from "next/server";
+import { requireActiveStaff } from "@/lib/auth/server";
+import { Statistics } from "@/components/statistics/Statistics";
+export default async function StatisticsPage() {
+ await connection();
+ await requireActiveStaff();
+ return <Statistics />;
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import { formatDuration } from "@/lib/dashboard/format";
 
 type SessionTimerProps = {
@@ -12,15 +12,16 @@ type SessionTimerProps = {
 };
 
 export function SessionTimer({ endsAt, totalSeconds, serverRemainingSeconds, paused, onExpire }: SessionTimerProps) {
-  const [now, setNow] = useState(() => Date.now());
+  const now = useSyncExternalStore(
+    (notify) => {
+      const interval = window.setInterval(notify, 1_000);
+      return () => window.clearInterval(interval);
+    },
+    () => Date.now(),
+    () => 0,
+  );
   const expiredRef = useRef(false);
   const endTimestamp = useMemo(() => new Date(endsAt).getTime(), [endsAt]);
-
-  useEffect(() => {
-    if (paused) return;
-    const interval = window.setInterval(() => setNow(Date.now()), 1_000);
-    return () => window.clearInterval(interval);
-  }, [paused]);
 
   const remaining = paused
     ? Math.max(0, serverRemainingSeconds)

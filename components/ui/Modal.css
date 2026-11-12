@@ -1,0 +1,35 @@
+.ora-modal { --modal-gold:#dca13c; position:fixed; inset:0; margin:auto; width:min(calc(100% - 2rem),560px); max-height:calc(100dvh - 2rem); padding:32px; overflow-y:auto; color:#f7f4ee; border:1px solid #d9a44155; border-radius:23px; background:linear-gradient(135deg,rgba(77,62,38,.38),rgba(29,28,28,.60) 44%,rgba(17,18,20,.70)); box-shadow:inset 0 1px 0 #ffe5ab16,0 28px 100px #0007,0 0 70px #d39b3109; scrollbar-width:thin; scrollbar-color:#c3974944 transparent; }
+.ora-modal-sm { width:min(calc(100% - 2rem),440px); }.ora-modal-lg { width:min(calc(100% - 2rem),720px); }
+.ora-modal::backdrop { background:rgba(0,0,0,.48); backdrop-filter:blur(16px); }
+.ora-modal[open] { animation:ora-modal-arrive .25s ease-out; }
+.ora-modal-mark { margin:0 auto 22px; display:grid; place-items:center; width:52px; height:52px; border-radius:16px; background:#d9a44119; color:#e9ac3e; box-shadow:inset 0 1px 0 #ffe5a70a; }
+.ora-modal-close { position:absolute; right:18px; top:18px; z-index:2; display:grid; place-items:center; width:32px; height:32px; border:0; border-radius:9px; background:transparent; color:#ffffff65; cursor:pointer; transition:color .2s; }
+.ora-modal-close:hover { color:#efb349; }.ora-modal-close:disabled { opacity:.35; cursor:wait; }
+.ora-modal-center h2 { text-align:center; font-size:18px; line-height:1.4; font-weight:650; }
+.ora-modal-center form > div:first-child:has(h2),.ora-modal-center section > div:first-child:has(h2) { display:block; text-align:center; }
+.ora-modal-center form > div:first-child:has(h2) > div { margin-inline:auto; }
+.ora-modal-center h2 + p,.ora-modal-center form > div:first-child:has(h2) p { text-align:center; font-size:13px; color:#ffffff88; }
+.ora-modal input:not([type="file"]):not([type="checkbox"]):not([type="radio"]),.ora-modal select,.ora-modal textarea { border:1px solid #d9a44145; border-radius:15px; background-color:rgba(255,255,255,.055); color:#f3efea; padding-inline:16px; box-shadow:inset 0 1px 0 #fff3; outline:none; transition:border-color .2s,box-shadow .2s; }
+.ora-modal input:not([type="file"]):not([type="checkbox"]):not([type="radio"]),.ora-modal select { min-height:52px; }
+.ora-modal textarea { padding-block:14px; }
+.ora-modal input::placeholder,.ora-modal textarea::placeholder { color:#ffffff55; }
+.ora-modal input:focus,.ora-modal select:focus,.ora-modal textarea:focus { border-color:#efb349aa; box-shadow:0 0 0 3px #d9a4410d,inset 0 1px 0 #ffffff0d; }
+.ora-modal select { appearance:none; -webkit-appearance:none; cursor:pointer; padding-right:44px; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23d6cfbf' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 16px center; background-size:16px; }
+.ora-modal select option { background:#252018; color:#f5efdf; }
+.ora-modal button:focus-visible,.ora-modal a:focus-visible { outline:2px solid #efb349; outline-offset:3px; }
+.ora-modal form > div:last-child:has(> button) { display:flex; flex-direction:column-reverse; gap:12px; }
+.ora-modal form > div:last-child > button:last-child,.ora-modal button[type="submit"] { width:100%; min-height:52px; justify-content:center; border-radius:15px; border:1px solid #f4c46777; background:linear-gradient(125deg,#d9a242,#ce9235); color:#1f1508; font-weight:700; box-shadow:inset 0 1px 0 #ffe5a766,0 5px 22px #e7a83935,0 0 16px #e8a83b16; }
+.ora-modal form > div:last-child > button:first-child:not(:last-child) { background:transparent; box-shadow:none; border:0; min-height:30px; }
+.ora-modal .ora-modal-confirm { min-height:46px; box-shadow:0 5px 22px #e7a83925; }
+.ora-modal-drawer { inset:0 0 0 auto; margin:0; width:min(100%,480px); max-height:100dvh; height:100dvh; border-radius:22px 0 0 22px; padding-top:62px; }
+.ora-modal-drawer[open] { animation:ora-drawer-arrive .25s ease-out; }
+@keyframes ora-modal-arrive { from{opacity:0;transform:translateY(12px) scale(.985);} to{opacity:1;transform:translateY(0) scale(1);} }
+@keyframes ora-drawer-arrive { from{opacity:0;transform:translateX(24px);} to{opacity:1;transform:translateX(0);} }
+@media(max-width:639px){.ora-modal{padding:25px 20px;border-radius:20px;}.ora-modal-drawer{padding-top:60px;border-radius:0;}.ora-modal-mark{margin-bottom:18px;}}
+@media(prefers-reduced-motion:reduce){.ora-modal[open],.ora-modal *{animation:none!important;transition:none!important;}}
+@media(forced-colors:active){.ora-modal select{appearance:auto;background-image:none;padding-right:16px;}}
+
+.ora-modal label { font-size:11px; font-weight:600; letter-spacing:.02em; color:#ffffff80; }
+.ora-modal input,.ora-modal select,.ora-modal textarea { font-size:14px; letter-spacing:normal; font-weight:400; }
+.ora-modal section > div:last-child:has(> button) { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:12px; }
+.ora-modal section > div:last-child > button:last-child { border-radius:13px; }

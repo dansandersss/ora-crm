@@ -1,10 +1,12 @@
 "use client";
 
+import { Modal } from "@/components/ui/Modal";
 import Image from "next/image";
 import { useMemo, useState } from "react";
-import { RotateCcw, X } from "lucide-react";
+import { RotateCcw } from "lucide-react";
 import { DashboardAtmosphere } from "@/components/dashboard/DashboardAtmosphere";
 import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
+import { FilterChips } from "@/components/ui/FilterChips";
 import { formatOraDate, formatOraTime } from "@/lib/dashboard/format";
 import type { SessionFilter, SessionRecord } from "@/lib/sessions/types";
 import { useSessionsManagement } from "@/hooks/useSessionsManagement";
@@ -50,9 +52,7 @@ export function SessionsManagement() {
         <DashboardHeader title={{ before: "Sesi", accent: "uni" }} subtitle={null} />
 
         <div className="mt-5 flex flex-wrap items-center gap-x-12 gap-y-3">
-          <nav aria-label="Filtre sesiuni" className="flex flex-wrap gap-2">
-            {filters.map(({ value, label }) => <button key={value} type="button" onClick={() => setFilter(value)} className={`flex h-9 cursor-pointer items-center gap-2 rounded-full border px-3.5 text-sm font-medium transition ${filter === value ? "border-[#efb349] bg-[#e7a52d] text-[#281906] shadow-[0_0_18px_rgba(231,165,45,.18)]" : "border-[#d9a441]/25 bg-white/[.035] text-white/60 hover:border-[#d9a441]/50 hover:text-white"}`}>{label}<span className="grid min-w-5 place-items-center rounded-full bg-white/75 px-1 text-[10px] font-bold text-black">{counts[value]}</span></button>)}
-          </nav>
+          <FilterChips ariaLabel="Filtre sesiuni" value={filter} onChange={setFilter} items={filters.map(({ value, label }) => ({ value, label, count: counts[value] }))} />
           <button type="button" onClick={() => setModal({ mode: "gaming", startNow: false })} className="flex h-11 cursor-pointer items-center gap-2 rounded-xl border border-[#e7a52d]/60 bg-[#e7a52d]/12 px-4 text-sm font-bold text-[#f2b74a] shadow-[0_0_22px_rgba(231,165,45,.1)] transition hover:bg-[#e7a52d]/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e7a52d]"><Image src="/assets/plus.svg" alt="" width={16} height={16} className="size-4" /> Adaugă sesiune</button>
         </div>
 
@@ -79,7 +79,7 @@ function ManageSessionDialog({ session, onClose, onFinish }: { session: SessionR
   const [saving, setSaving] = useState(false);
   if (!session) return null;
   const finish = async (cancel: boolean) => { setSaving(true); try { await onFinish(cancel); } finally { setSaving(false); } };
-  return <div className="fixed inset-0 z-[60] grid place-items-center bg-black/75 p-4 backdrop-blur-sm" role="presentation"><section role="dialog" aria-modal="true" aria-labelledby="manage-session-title" className="w-full max-w-md rounded-[24px] border border-[#d9a441]/30 bg-[#171615] p-6 shadow-2xl"><div className="flex items-start justify-between"><div><p className="text-sm text-[#e7a52d]">{session.status === "scheduled" ? "Sesiune programată" : "Sesiune activă"}</p><h2 id="manage-session-title" className="mt-1 text-2xl font-bold text-white">{session.device_name}</h2></div><button type="button" onClick={onClose} disabled={saving} aria-label="Închide" className="grid size-9 cursor-pointer place-items-center rounded-lg text-white/60 hover:bg-white/10"><X className="size-5" /></button></div><div className="mt-5 rounded-xl border border-white/10 bg-white/[.035] p-4 text-sm"><p className="font-medium text-white">{session.primary_user_name}</p><p className="mt-1 text-white/52">{formatOraDate(session.starts_at)} · {formatOraTime(session.starts_at)}{session.ends_at ? ` – ${formatOraTime(session.ends_at)}` : ""}</p></div><div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end"><button type="button" onClick={() => void finish(true)} disabled={saving} className="h-10 cursor-pointer rounded-xl border border-red-400/35 px-4 text-sm font-semibold text-red-300 disabled:opacity-50">Anulează sesiunea</button><button type="button" onClick={() => void finish(false)} disabled={saving} className="h-10 cursor-pointer rounded-xl bg-[#e7a52d] px-4 text-sm font-bold text-[#291906] disabled:opacity-50">{saving ? "Se salvează…" : "Încheie sesiunea"}</button></div></section></div>;
+  return <Modal titleId="manage-session-title" busy={saving} onClose={onClose} size="sm"><section><div className="flex items-start justify-between"><div><p className="text-sm text-[#e7a52d]">{session.status === "scheduled" ? "Sesiune programată" : "Sesiune activă"}</p><h2 id="manage-session-title" className="mt-1 text-2xl font-bold text-white">{session.device_name}</h2></div></div><div className="mt-5 rounded-xl border border-white/10 bg-white/[.035] p-4 text-sm"><p className="font-medium text-white">{session.primary_user_name}</p><p className="mt-1 text-white/52">{formatOraDate(session.starts_at)} · {formatOraTime(session.starts_at)}{session.ends_at ? ` – ${formatOraTime(session.ends_at)}` : ""}</p></div><div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end"><button type="button" onClick={() => void finish(true)} disabled={saving} className="h-10 cursor-pointer rounded-xl border border-red-400/35 px-4 text-sm font-semibold text-red-300 disabled:opacity-50">Anulează sesiunea</button><button type="button" onClick={() => void finish(false)} disabled={saving} className="h-10 cursor-pointer rounded-xl bg-[#e7a52d] px-4 text-sm font-bold text-[#291906] disabled:opacity-50">{saving ? "Se salvează…" : "Încheie sesiunea"}</button></div></section></Modal>;
 }
 
 function SessionGridSkeleton() { return <div className="mt-8 grid gap-6 md:grid-cols-2 xl:grid-cols-3">{Array.from({ length: 3 }).map((_, index) => <div key={index} className="h-[385px] animate-pulse rounded-[24px] border border-[#d9a441]/15 bg-white/[.035] xl:h-[600px]" />)}</div>; }

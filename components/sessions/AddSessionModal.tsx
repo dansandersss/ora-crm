@@ -1,7 +1,8 @@
 "use client";
 
 import { type FormEvent, useEffect, useMemo, useState } from "react";
-import { CalendarDays, ChevronDown, Search, X } from "lucide-react";
+import { CalendarDays, Search, X } from "lucide-react";
+import { Modal } from "@/components/ui/Modal";
 import type { SessionCustomer, SessionStation } from "@/lib/sessions/types";
 
 type Mode = "gaming" | "movie";
@@ -128,14 +129,14 @@ export function AddSessionModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 p-3 backdrop-blur-sm sm:items-center sm:p-6" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !saving) onClose(); }}>
-      <form onSubmit={submit} aria-modal="true" aria-labelledby="session-modal-title" role="dialog" className="max-h-[min(92dvh,760px)] w-full max-w-2xl overflow-y-auto rounded-[28px] border border-[#d9a441]/35 bg-[linear-gradient(145deg,#1d1a16,#111112)] p-5 shadow-[0_24px_90px_rgba(0,0,0,.62)] sm:p-7">
+    <Modal titleId="session-modal-title" busy={saving} onClose={onClose} size="lg">
+      <form onSubmit={submit}>
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="text-sm font-medium text-[#e7a52d]">Sesiuni</p>
             <h2 id="session-modal-title" className="mt-1 text-2xl font-bold text-white">Adaugă o sesiune</h2>
           </div>
-          <button type="button" onClick={onClose} disabled={saving} aria-label="Închide" className="grid size-10 cursor-pointer place-items-center rounded-xl border border-white/10 text-white/65 transition hover:bg-white/10 hover:text-white disabled:opacity-40"><X className="size-5" /></button>
+
         </div>
 
         <div className="relative mt-6 grid grid-cols-2 rounded-xl border border-[#d9a441]/20 bg-black/20 p-1">
@@ -168,12 +169,12 @@ export function AddSessionModal({
         {error ? <p className="mt-5 rounded-xl border border-red-400/25 bg-red-500/10 px-3 py-2.5 text-sm text-red-200">{error}</p> : null}
         <div className="mt-7 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end"><button type="button" disabled={saving} onClick={onClose} className="h-11 cursor-pointer rounded-xl px-5 text-sm font-medium text-white/62 transition hover:bg-white/[.06] disabled:opacity-40">Anulează</button><button type="submit" disabled={saving} className="h-11 cursor-pointer rounded-xl bg-[linear-gradient(135deg,#d99a2c,#f4ba4b)] px-5 text-sm font-bold text-[#261705] shadow-[0_7px_24px_rgba(217,164,65,.24)] transition hover:brightness-110 disabled:cursor-wait disabled:opacity-60">{saving ? "Se salvează…" : mode === "movie" ? "Programează evenimentul" : startNow ? "Începe sesiunea" : "Adaugă în istoric"}</button></div>
       </form>
-    </div>
+    </Modal>
   );
 }
 
 function DurationSelect({ value, onChange }: { value: number; onChange: (value: number) => void }) {
-  return <label className="block text-sm font-medium text-white/82">Durata<div className="relative mt-2"><select value={value} onChange={(event) => onChange(Number(event.target.value))} className="h-11 w-full cursor-pointer appearance-none rounded-xl border border-white/12 bg-[#171717] px-3 pr-11 text-sm text-white outline-none focus:border-[#e7a52d]/70"><option value={30}>30 minute</option><option value={60}>1 oră</option><option value={120}>2 ore</option><option value={180}>3 ore</option></select><ChevronDown className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-white/45" /></div></label>;
+  return <label className="block text-sm font-medium text-white/82">Durata<div className="relative mt-2"><select value={value} onChange={(event) => onChange(Number(event.target.value))} className="h-11 w-full cursor-pointer appearance-none rounded-xl border border-white/12 bg-[#171717] px-3 pr-11 text-sm text-white outline-none focus:border-[#e7a52d]/70"><option value={30}>30 minute</option><option value={60}>1 oră</option><option value={120}>2 ore</option><option value={180}>3 ore</option></select></div></label>;
 }
 
 function SelectedCustomer({ customer, label, onRemove, compact = false }: { customer: SessionCustomer; label: string; onRemove: () => void; compact?: boolean }) {

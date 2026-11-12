@@ -1,3 +1,9 @@
-export default function ContentPage() {
-  return <h1 className="text-3xl font-semibold text-white/90">Conținut</h1>;
+import { connection } from "next/server";
+import { ContentFeed } from "@/components/content/ContentFeed";
+import { requireActiveStaff } from "@/lib/auth/server";
+
+export default async function ContentPage() {
+  await connection();
+  await requireActiveStaff();
+  return <ContentFeed />;
 }

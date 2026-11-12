@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import type { ReactNode } from "react";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { requireActiveStaff } from "@/lib/auth/server";
@@ -5,6 +6,7 @@ import { requireActiveStaff } from "@/lib/auth/server";
 export const instant = false;
 
 export default async function DashboardLayout({ children }: { children: ReactNode }) {
+  await connection();
   const { profile } = await requireActiveStaff();
 
   return (
