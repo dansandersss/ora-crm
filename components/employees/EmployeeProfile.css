@@ -1,0 +1,66 @@
+.employee-page { position:relative; min-height:100%; color:var(--ora-ui-text); }
+.employee-workspace { position:relative; z-index:1; width:100%; }
+.employee-heading h1 { font-size:36px; font-weight:650; letter-spacing:-.045em; color:var(--ora-ui-text); }
+.employee-heading h1 span { color:var(--ora-ui-gold); }
+.employee-heading .ora-header-copy > p,.employee-heading .ora-header-clock p { color:var(--ora-ui-muted); font-size:14px; }
+.employee-heading .ora-header-clock p:last-child { color:var(--ora-ui-text); font-size:32px; }
+.employee-layout { display:grid; grid-template-columns:minmax(0,1.6fr) minmax(280px,.85fr); align-items:start; gap:24px; margin-top:30px; }
+.employee-main,.employee-side { display:grid; min-width:0; gap:24px; }
+.employee-panel { min-width:0; padding:28px; border:1px solid var(--ora-ui-border-strong); border-radius:18px; background:var(--ora-ui-glass); box-shadow:var(--ora-ui-shadow),inset 0 1px 0 #fff1; }
+.employee-panel h2 { font-size:18px; font-weight:600; line-height:1.4; letter-spacing:-.025em; }
+.employee-panel em { font-style:normal; color:var(--ora-ui-gold); }
+.employee-section-title { display:flex; align-items:center; gap:12px; }
+.employee-section-title > span { display:grid; place-items:center; width:40px; height:40px; flex-shrink:0; border:1px solid var(--ora-ui-border); border-radius:11px; color:var(--ora-ui-gold); background:var(--ora-ui-gold-soft); }
+.employee-section-title p { margin-top:4px; font-size:12px; line-height:1.6; color:var(--ora-ui-muted); }
+.employee-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px 18px; margin-top:28px; }
+.employee-fields label { display:block; min-width:0; font-size:12px; font-weight:600; color:var(--ora-ui-text); }
+.employee-fields label > span { margin-left:6px; font-size:10px; font-weight:400; color:var(--ora-ui-muted); }
+.employee-field-wide { grid-column:1/-1; }
+.employee-fields input { display:block; width:100%; min-width:0; min-height:46px; margin-top:9px; padding:11px 14px; border:1px solid var(--ora-ui-border-strong); border-radius:10px; outline:none; background:var(--ora-ui-input); color:var(--ora-ui-text); font:inherit; font-size:14px; font-weight:400; transition:border-color .2s,box-shadow .2s; }
+.employee-fields input:focus { border-color:var(--ora-ui-gold); box-shadow:0 0 0 3px #d9a44112; }
+.employee-fields input::placeholder { color:var(--ora-ui-muted); }
+.employee-fields:disabled { opacity:.7; }
+.employee-email-field { display:flex; align-items:center; gap:10px; margin-top:9px; padding:0 14px; border:1px solid var(--ora-ui-border); border-radius:10px; background:var(--ora-ui-gold-soft); color:var(--ora-ui-muted); }
+.employee-email-field input { margin:0; padding-inline:0; border:0; background:transparent; color:var(--ora-ui-muted); box-shadow:none!important; }
+.employee-email-field > svg { flex-shrink:0; }
+.employee-email-field > span { display:grid; place-items:center; color:var(--ora-ui-gold); }
+.employee-fields small { display:block; margin-top:8px; color:var(--ora-ui-muted); font-size:10px; font-weight:400; line-height:1.6; }
+.employee-save-row { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:15px; margin-top:28px; padding-top:22px; border-top:1px solid var(--ora-ui-border); }
+.employee-save-row p { color:var(--ora-ui-muted); font-size:11px; }
+.employee-primary { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px; padding:0 18px; border:1px solid #e3a332; border-radius:10px; background:linear-gradient(135deg,#d9a441,#e29e3e); color:#251b0b; font-size:12px; font-weight:600; cursor:pointer; transition:filter .2s; }
+.employee-primary:hover { filter:brightness(1.06); }
+.employee-page button:disabled { cursor:default; opacity:.5; }
+.employee-page :is(button,a):focus-visible { outline:2px solid var(--ora-ui-gold); outline-offset:4px; }
+.employee-account-details { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; margin-top:26px; }
+.employee-account-details dt { margin-bottom:9px; font-size:11px; color:var(--ora-ui-muted); }
+.employee-account-details dd { font-size:13px; font-weight:500; line-height:1.6; }
+.employee-active { display:flex; align-items:center; gap:7px; color:var(--ora-ui-gold); }
+.employee-active span { width:5px; height:5px; border-radius:50%; background:currentColor; }
+.employee-account-note { margin-top:23px; color:var(--ora-ui-muted); font-size:11px; line-height:1.8; }
+.employee-photo-card { display:flex; flex-direction:column; align-items:center; text-align:center; }
+.employee-photo-card > p { margin-top:6px; color:var(--ora-ui-muted); font-size:12px; line-height:1.65; }
+.employee-photo { position:relative; margin:28px 0 18px; }
+.employee-photo .employee-avatar { font-size:30px; border-color:var(--ora-ui-gold); box-shadow:0 0 24px #d9a44112; }
+.employee-photo-badge { cursor:pointer; padding:0; position:absolute; right:-3px; bottom:1px; display:grid; place-items:center; width:32px; height:32px; border:1px solid var(--ora-ui-border-strong); border-radius:50%; background:var(--ora-ui-panel); color:var(--ora-ui-gold); }
+.employee-photo-card > strong { max-width:100%; overflow-wrap:anywhere; font-size:17px; font-weight:600; }
+.employee-role { margin-top:5px; color:var(--ora-ui-muted); font-size:11px; }
+.employee-photo-button { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; min-height:44px; margin-top:24px; padding:8px 12px; border:1px solid var(--ora-ui-border-strong); border-radius:10px; color:var(--ora-ui-gold); background:var(--ora-ui-gold-soft); font-size:12px; font-weight:600; cursor:pointer; }
+.employee-photo-button:hover { border-color:var(--ora-ui-gold); }
+.employee-remove { min-height:36px; margin-top:6px; color:var(--ora-ui-muted); font-size:11px; cursor:pointer; }
+.employee-photo-card > small { margin-top:17px; color:var(--ora-ui-muted); font-size:10px; line-height:1.8; }
+.employee-theme-row { display:flex; align-items:center; justify-content:space-between; gap:14px; margin-top:24px; padding-top:18px; border-top:1px solid var(--ora-ui-border); }
+.employee-theme-row strong { font-size:12px; font-weight:500; }
+.employee-theme-row p { margin-top:5px; font-size:11px; color:var(--ora-ui-muted); }
+.employee-notice,.employee-error { display:flex; align-items:center; gap:9px; margin-top:18px; padding:12px 16px; border:1px solid var(--ora-ui-border-strong); border-radius:10px; color:var(--ora-ui-gold); background:var(--ora-ui-gold-soft); font-size:12px; line-height:1.7; }
+.employee-error { color:#e7a59b; border-color:#b3584a40; background:#b3584a0c; }
+[data-ora-workspace-theme="light"] .employee-page .employee-error { color:#9a3d2e; }
+.employee-modal-copy { margin-top:15px; color:var(--ora-ui-muted); font-size:13px; line-height:1.8; text-align:center; }
+.employee-confirm-actions { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:16px; margin-top:24px; }
+.employee-confirm-actions > button:first-child { min-height:44px; color:var(--ora-ui-muted); font-size:12px; cursor:pointer; }
+[data-ora-workspace-theme="light"] .employee-page > .pointer-events-none > div:first-child { background:radial-gradient(ellipse at 16% 10%,#dba74420,transparent 45%),var(--ora-ui-page); }
+@media(max-width:1000px) { .employee-layout { grid-template-columns:1fr; } .employee-side { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; } }
+@media(max-width:639px) { .employee-layout { margin-top:24px; gap:20px; } .employee-main,.employee-side { gap:20px; } .employee-panel { padding:22px 20px; } .employee-fields { grid-template-columns:1fr; gap:20px; } .employee-fields input { font-size:16px; } .employee-save-row { align-items:stretch; flex-direction:column; } .employee-save-row button { width:100%; } .employee-account-details { grid-template-columns:1fr; gap:15px; } .employee-account-details > div { display:flex; align-items:baseline; justify-content:space-between; gap:12px; } .employee-account-details dt { margin:0; } .employee-account-details dd { text-align:right; } .employee-side { grid-template-columns:1fr; } .employee-panel h2 { font-size:17px; } }
+
+.employee-photo-badge:hover:not(:disabled) { border-color:var(--ora-ui-gold); }
+.employee-photo-badge:focus-visible { outline:2px solid var(--ora-ui-gold); outline-offset:3px; }
+.employee-photo-badge:disabled { cursor:wait; opacity:.6; }

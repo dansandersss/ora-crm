@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef } from "react";
+import { useSharedClock } from "@/hooks/useSharedClock";
 import { formatDuration } from "@/lib/dashboard/format";
 
 type SessionTimerProps = {
@@ -12,20 +13,13 @@ type SessionTimerProps = {
 };
 
 export function SessionTimer({ endsAt, totalSeconds, serverRemainingSeconds, paused, onExpire }: SessionTimerProps) {
-  const now = useSyncExternalStore(
-    (notify) => {
-      const interval = window.setInterval(notify, 1_000);
-      return () => window.clearInterval(interval);
-    },
-    () => Date.now(),
-    () => 0,
-  );
+  const now = useSharedClock();
   const expiredRef = useRef(false);
   const endTimestamp = useMemo(() => new Date(endsAt).getTime(), [endsAt]);
 
   const remaining = paused
     ? Math.max(0, serverRemainingSeconds)
-    : Number.isFinite(endTimestamp)
+    : now > 0 && Number.isFinite(endTimestamp)
       ? Math.max(0, Math.ceil((endTimestamp - now) / 1_000))
       : Math.max(0, serverRemainingSeconds);
   const progress = totalSeconds > 0 ? Math.min(1, Math.max(0, remaining / totalSeconds)) : 0;
@@ -33,6 +27,7 @@ export function SessionTimer({ endsAt, totalSeconds, serverRemainingSeconds, pau
   const circumference = 2 * Math.PI * radius;
 
   useEffect(() => {
+    if (!now || paused) return;
     if (remaining > 0) {
       expiredRef.current = false;
       return;
@@ -41,10 +36,10 @@ export function SessionTimer({ endsAt, totalSeconds, serverRemainingSeconds, pau
       expiredRef.current = true;
       onExpire();
     }
-  }, [onExpire, remaining]);
+  }, [onExpire, remaining, now, paused]);
 
   return (
-    <div className="relative grid size-[168px] shrink-0 place-items-center rounded-full bg-[radial-gradient(circle,rgba(108,78,35,.72),rgba(31,27,22,.98)_68%)] shadow-[0_0_34px_rgba(229,158,42,.2),inset_0_0_30px_rgba(217,164,65,.12)]">
+    <div className="ora-session-timer relative grid size-[168px] shrink-0 place-items-center rounded-full bg-[radial-gradient(circle,rgba(108,78,35,.72),rgba(31,27,22,.98)_68%)] shadow-[0_0_34px_rgba(229,158,42,.2),inset_0_0_30px_rgba(217,164,65,.12)]">
       <svg className="absolute inset-0 size-full -rotate-90" viewBox="0 0 168 168" aria-hidden="true">
         <circle cx="84" cy="84" r={radius} fill="none" stroke="rgba(217,164,65,.17)" strokeWidth="8" />
         <circle

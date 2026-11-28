@@ -21,8 +21,9 @@ export function AuthShell({ children }: { children: ReactNode }) {
         .from("[data-auth-title]", { opacity: 0, y: 10, duration: .5 }, "-=.4")
         .from("[data-auth-description]", { opacity: 0, y: 8, duration: .45 }, "-=.3")
         .from("[data-auth-field]", { opacity: 0, y: 10, scale: .995, duration: .5, stagger: .065 }, "-=.2")
-        .from("[data-auth-cta]", { opacity: 0, y: 8, scale: .99, duration: .5 }, "-=.12")
-        .from("[data-auth-footer]", { opacity: 0, y: 6, duration: .42 }, "-=.22");
+        .from("[data-auth-cta]", { opacity: 0, y: 8, scale: .99, duration: .5 }, "-=.12");
+    const footer = container.current?.querySelector("[data-auth-footer]");
+    if (footer) timeline.from(footer, { opacity: 0, y: 6, duration: .42 }, "-=.22");
 
     return () => timeline.kill();
   }, { scope: container, dependencies: [pathname], revertOnUpdate: true });

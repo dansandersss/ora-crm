@@ -30,27 +30,29 @@ export function useClientProfile(clientId: string) {
   const [wallet, setWallet] = useState<ClientWallet | null>(null);
   const [loading, setLoading] = useState(true);
   const requestSequence = useRef(0);
+  const inFlight = useRef(0);
   const [loadingMore, setLoadingMore] = useState(false);
   const [historyError, setHistoryError] = useState<string | null>(null);
   const moreBusy = useRef(false);
   const [error, setError] = useState<string | null>(null);
 
-  const refresh = useCallback(async (silent = false) => {
+  const refresh = useCallback(async (silent = false, includeHistory = !silent) => {
     const sequence = ++requestSequence.current;
+    inFlight.current += 1;
     if (!silent) setLoading(true);
     try {
       const [detailResult, historyResult, walletResult] = await Promise.all([
         supabase.rpc("get_crm_client_detail", { p_client_id: clientId }),
-        supabase.rpc("get_crm_client_history_v2", { p_client_id: clientId, p_limit: 20, p_offset: 0 }),
+        includeHistory ? supabase.rpc("get_crm_client_history_v2", { p_client_id: clientId, p_limit: 20, p_offset: 0 }) : Promise.resolve(null),
         supabase.rpc("get_crm_client_wallet", { p_client_id: clientId }),
       ]);
       if (sequence !== requestSequence.current) return;
       if (detailResult.error) throw detailResult.error;
-      if (historyResult.error) throw historyResult.error;
+      if (historyResult?.error) throw historyResult.error;
       if (walletResult.error) throw walletResult.error;
       setWallet(walletResult.data as ClientWallet);
       setClient((detailResult.data?.[0] ?? null) as ClientDetail | null);
-      setHistory((historyResult.data ?? []) as ClientSession[]);
+      if (historyResult) setHistory((historyResult.data ?? []) as ClientSession[]);
       setHistoryError(null);
       setError(null);
     } catch (reason) {
@@ -58,22 +60,25 @@ export function useClientProfile(clientId: string) {
       setError(silent ? "Datele nu au putut fi reîncărcate. Reîncearcă actualizarea profilului." : errorMessage(reason));
       if (!silent) { setClient(null); setWallet(null); setHistory([]); }
     } finally {
+      inFlight.current -= 1;
       if (sequence === requestSequence.current) setLoading(false);
     }
   }, [clientId, supabase]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => void refresh(), 0);
-    return () => window.clearTimeout(timer);
+    return () => { window.clearTimeout(timer); requestSequence.current += 1; };
   }, [refresh]);
 
   useEffect(() => {
-    if (!wallet?.active_session?.id) return;
-    const update = () => { if (document.visibilityState === "visible") void refresh(true); };
+    const update = () => { if (document.visibilityState === "visible" && inFlight.current === 0) void refresh(true); };
+    const onActivity = () => { if (document.visibilityState === "visible" && inFlight.current === 0) void refresh(true, true); };
     const interval = window.setInterval(update, 30000);
     window.addEventListener("focus", update);
-    return () => { window.clearInterval(interval); window.removeEventListener("focus", update); };
-  }, [wallet?.active_session?.id, refresh]);
+    window.addEventListener("ora:activity", onActivity);
+    document.addEventListener("visibilitychange", update);
+    return () => { window.clearInterval(interval); window.removeEventListener("focus", update); window.removeEventListener("ora:activity", onActivity); document.removeEventListener("visibilitychange", update); };
+  }, [refresh]);
 
   const loadMore = useCallback(async () => {
     if (moreBusy.current) return;
@@ -85,7 +90,7 @@ export function useClientProfile(clientId: string) {
       const { data, error: rpcError } = await supabase.rpc("get_crm_client_history_v2", { p_client_id: clientId, p_limit: 20, p_offset: history.length });
       if (rpcError) throw rpcError;
       if (sequence === requestSequence.current) setHistory(current => [...current, ...(data ?? []).filter((row: ClientSession) => !current.some(item => item.id === row.id))]);
-    } catch (reason) { setHistoryError(errorMessage(reason)); }
+    } catch (reason) { if (sequence === requestSequence.current) setHistoryError(errorMessage(reason)); }
     finally { moreBusy.current = false; setLoadingMore(false); }
   }, [clientId, history.length, supabase]);
 
@@ -96,13 +101,13 @@ export function useClientProfile(clientId: string) {
       p_phone: normalizeClientPhone(values.phone),
     });
     if (rpcError) throw new Error(errorMessage(rpcError));
-    await refresh(true);
+    await refresh(true, true);
   }, [clientId, refresh, supabase]);
 
   const setStatus = useCallback(async (status: ClientStatus) => {
     const { error: rpcError } = await supabase.rpc("set_crm_client_status", { p_client_id: clientId, p_status: status });
     if (rpcError) throw new Error(errorMessage(rpcError));
-    await refresh(true);
+    await refresh(true, true);
   }, [clientId, refresh, supabase]);
 
   const adjust = useCallback(async (input: AdjustmentInput) => {
@@ -111,14 +116,14 @@ export function useClientProfile(clientId: string) {
       p_amount: input.amount, p_amount_mdl: input.amountMdl, p_reason: input.reason.trim(),
     });
     if (rpcError) throw new Error(errorMessage(rpcError));
-    await refresh(true);
+    await refresh(true, true);
     return data as { session_id: string | null; duplicate: boolean };
   }, [clientId, refresh, supabase]);
 
   const startPrepaid = useCallback(async (input: { requestId: string; deviceId: string; minutes: number }) => {
     const { error: rpcError } = await supabase.rpc("start_crm_prepaid_session", { p_request_id: input.requestId, p_client_id: clientId, p_device_id: input.deviceId, p_minutes: input.minutes });
     if (rpcError) throw new Error(errorMessage(rpcError));
-    await refresh(true);
+    await refresh(true, true);
   }, [clientId, refresh, supabase]);
 
   return { startPrepaid, client, history, wallet, loading, error, refresh, save, setStatus, adjust, loadMore, loadingMore, historyError, hasMore: history.length < Number(history[0]?.total_count ?? 0) };

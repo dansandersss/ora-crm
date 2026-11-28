@@ -1,0 +1,128 @@
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const supabase = createClient(supabaseUrl, serviceRoleKey, {
+  auth: { persistSession: false, autoRefreshToken: false },
+});
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+};
+
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: {
+      ...corsHeaders,
+      "content-type": "application/json; charset=utf-8",
+      "cache-control": "no-store",
+    },
+  });
+
+const getBearer = (req: Request) => {
+  const header = req.headers.get("authorization") ?? "";
+  return header.toLowerCase().startsWith("bearer ") ? header.slice(7).trim() : null;
+};
+
+Deno.serve(async (req: Request) => {
+  if (req.method === "OPTIONS") {
+    return new Response(null, { status: 204, headers: corsHeaders });
+  }
+
+  const url = new URL(req.url);
+  const action = url.searchParams.get("action") ?? "login";
+
+  try {
+    if (action === "login") {
+      if (req.method !== "POST") return json({ error: "METHOD_NOT_ALLOWED" }, 405);
+      const body = await req.json().catch(() => null);
+      const phone = typeof body?.phone === "string" ? body.phone.trim() : "";
+      const pin = typeof body?.pin === "string" ? body.pin.trim() : "";
+      const deviceName = typeof body?.deviceName === "string" ? body.deviceName.trim() : null;
+
+      if (!/^\+[1-9][0-9]{7,14}$/.test(phone)) return json({ error: "INVALID_PHONE" }, 400);
+      if (!/^[0-9]{4}$/.test(pin)) return json({ error: "INVALID_PIN_FORMAT" }, 400);
+
+      const { data, error } = await supabase.rpc("login_with_pin", {
+        p_phone: phone,
+        p_pin: pin,
+        p_device_name: deviceName,
+      });
+
+      if (error) {
+        const message = error.message ?? "";
+        if (message.includes("TOO_MANY_ATTEMPTS")) return json({ error: "TOO_MANY_ATTEMPTS" }, 429);
+        if (message.includes("INVALID_CREDENTIALS")) return json({ error: "INVALID_CREDENTIALS" }, 401);
+        if (message.includes("INVALID_PHONE")) return json({ error: "INVALID_PHONE" }, 400);
+        if (message.includes("INVALID_PIN_FORMAT")) return json({ error: "INVALID_PIN_FORMAT" }, 400);
+        console.error("login_with_pin failed", error);
+        return json({ error: "AUTH_UNAVAILABLE" }, 503);
+      }
+
+      const row = Array.isArray(data) ? data[0] : null;
+      if (!row) return json({ error: "INVALID_CREDENTIALS" }, 401);
+
+      return json({
+        sessionToken: row.session_token,
+        expiresAt: row.session_expires_at,
+        user: {
+          id: row.user_id,
+          phone: row.phone,
+          name: row.full_name,
+          status: row.status,
+        },
+      });
+    }
+
+    if (action === "me") {
+      if (req.method !== "GET") return json({ error: "METHOD_NOT_ALLOWED" }, 405);
+      const token = getBearer(req);
+      if (!token) return json({ error: "UNAUTHORIZED" }, 401);
+
+      const { data, error } = await supabase.rpc("get_user_by_session", {
+        p_session_token: token,
+      });
+      if (error) {
+        console.error("get_user_by_session failed", error);
+        return json({ error: "AUTH_UNAVAILABLE" }, 503);
+      }
+      const row = Array.isArray(data) ? data[0] : null;
+      if (!row) return json({ error: "UNAUTHORIZED" }, 401);
+
+      return json({
+        user: {
+          id: row.user_id,
+          phone: row.phone,
+          name: row.full_name,
+          status: row.status,
+        },
+        expiresAt: row.session_expires_at,
+      });
+    }
+
+    if (action === "logout") {
+      if (req.method !== "POST") return json({ error: "METHOD_NOT_ALLOWED" }, 405);
+      const token = getBearer(req);
+      if (!token) return json({ error: "UNAUTHORIZED" }, 401);
+
+      const { data, error } = await supabase.rpc("logout_session", {
+        p_session_token: token,
+      });
+      if (error) {
+        console.error("logout_session failed", error);
+        return json({ error: "AUTH_UNAVAILABLE" }, 503);
+      }
+
+      return json({ success: Boolean(data) });
+    }
+
+    return json({ error: "NOT_FOUND" }, 404);
+  } catch (error) {
+    console.error("ora-auth unexpected error", error);
+    return json({ error: "INTERNAL_ERROR" }, 500);
+  }
+});

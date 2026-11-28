@@ -1,0 +1,68 @@
+.ora-notification-bell { position:relative; display:inline-grid; flex-shrink:0; place-items:center; width:40px; height:40px; border:1px solid var(--ora-ui-border-strong); border-radius:50%; background:var(--ora-ui-gold-soft); color:var(--ora-ui-gold); cursor:pointer; transition:background .2s,border-color .2s; }
+.ora-notification-bell:hover { border-color:var(--ora-ui-gold); }.ora-notification-bell:focus-visible { outline:2px solid var(--ora-ui-gold); outline-offset:3px; }
+.ora-notification-count { position:absolute; top:-5px; right:-5px; display:grid; place-items:center; min-width:18px; height:18px; padding:0 4px; border:2px solid var(--ora-ui-page); border-radius:12px; background:#eab34c; color:#251b0b; font-size:9px; font-weight:750; }
+.ora-header-right { display:flex; align-items:center; gap:20px; }.ora-desktop-notifications { flex-shrink:0; }
+.ora-notifications.ora-modal { width:min(480px,calc(100% - 24px)); height:calc(100dvh - 24px); max-height:calc(100dvh - 24px); inset:12px 12px 12px auto; border-radius:24px; padding:30px 24px 18px; color:var(--ora-ui-text); font-family:inherit; }
+.ora-notifications .ora-modal-content { display:flex; flex-direction:column; min-height:100%; }.ora-notification-heading { padding:8px 20px 23px 0; }.ora-notification-heading-icon { display:grid; place-items:center; width:48px; height:48px; border:1px solid var(--ora-ui-border); border-radius:16px; margin-bottom:22px; background:var(--ora-ui-gold-soft); color:var(--ora-ui-gold); }
+.ora-notification-heading > small { display:block; color:var(--ora-ui-muted); font-size:9px; font-weight:650; letter-spacing:.22em; }.ora-notification-heading h2 { margin:8px 0; font-size:25px; line-height:1.25; font-weight:650; letter-spacing:-.04em; }.ora-notification-heading em { color:var(--ora-ui-gold); font-style:normal; }.ora-notification-heading p { font-size:12px; line-height:1.65; color:var(--ora-ui-muted); }
+.ora-notification-toolbar { display:flex; align-items:center; justify-content:space-between; padding:0 0 17px; border-bottom:1px solid var(--ora-ui-border); gap:12px; }.ora-notification-filters { display:flex; align-items:center; gap:6px; padding:4px; border:1px solid var(--ora-ui-border); border-radius:30px; background:var(--ora-ui-gold-soft); }.ora-notification-filters button { display:flex; align-items:center; gap:7px; min-height:30px; padding:5px 14px; border:0; border-radius:24px; background:transparent; color:var(--ora-ui-muted); font-size:11px; font-weight:600; cursor:pointer; }.ora-notification-filters button[aria-pressed="true"] { background:#e6ae48; color:#261a08; box-shadow:0 2px 12px #d9a4411c; }.ora-notification-filters button span { font-size:10px; }.ora-notification-mark,.ora-notification-read { display:grid; place-items:center; width:34px; height:34px; border:1px solid var(--ora-ui-border); border-radius:11px; background:var(--ora-ui-gold-soft); color:var(--ora-ui-gold); cursor:pointer; }.ora-notification-mark:disabled { opacity:.35; cursor:default; }
+.ora-notification-list { flex:1; padding:8px 0; }.ora-notification-item { position:relative; display:flex; align-items:flex-start; gap:13px; padding:18px 10px; margin:5px 0; border:1px solid transparent; border-radius:16px; }.ora-notification-item.is-unread { background:var(--ora-ui-gold-soft); border-color:var(--ora-ui-border); }.ora-notification-event-icon { flex-shrink:0; display:grid; place-items:center; width:38px; height:38px; border-radius:12px; border:1px solid var(--ora-ui-border); color:var(--ora-ui-gold); background:var(--ora-ui-gold-soft); }.ora-notification-item-copy { flex:1; min-width:0; }.ora-notification-item-top { display:flex; align-items:center; gap:8px; margin-bottom:6px; }.ora-notification-item time { color:var(--ora-ui-muted); font-size:9px; }.ora-notification-dot { width:5px; height:5px; border-radius:50%; background:var(--ora-ui-gold); }.ora-notification-item a { display:block; border-radius:6px; text-decoration:none; }.ora-notification-item strong { display:block; color:var(--ora-ui-text); font-size:12px; font-weight:650; }.ora-notification-item p { margin:5px 0 10px; overflow-wrap:anywhere; color:var(--ora-ui-muted); font-size:11px; line-height:1.65; }.ora-notification-open { display:flex; align-items:center; gap:5px; font-size:10px; font-weight:550; color:var(--ora-ui-gold); }.ora-notification-read { width:27px; height:27px; border-radius:9px; margin-top:14px; flex-shrink:0; }.ora-notification-read-icon { margin-top:22px; color:var(--ora-ui-muted); }
+.ora-notification-empty { display:flex; align-items:center; flex-direction:column; justify-content:center; min-height:260px; padding:30px 20px; text-align:center; color:var(--ora-ui-gold); }.ora-notification-empty > span { display:grid; place-items:center; width:64px; height:64px; margin-bottom:18px; border:1px solid var(--ora-ui-border); border-radius:22px; background:var(--ora-ui-gold-soft); }.ora-notification-empty h3 { color:var(--ora-ui-text); font-weight:600; font-size:17px; }.ora-notification-empty p { max-width:250px; margin-top:9px; font-size:12px; line-height:1.75; color:var(--ora-ui-muted); }
+.ora-notification-footer { display:flex; align-items:center; flex-wrap:wrap; gap:7px; padding-top:16px; border-top:1px solid var(--ora-ui-border); font-size:9px; color:var(--ora-ui-muted); }.ora-notification-footer > span { width:5px; height:5px; background:var(--ora-ui-muted); border-radius:50%; }.ora-notification-footer > span.is-live { background:#93b18a; }.ora-notification-footer small { display:block; width:100%; padding-left:12px; font-size:8px; opacity:.7; }.ora-notification-error { padding:12px 0; color:var(--ora-ui-text); font-size:11px; line-height:1.6; }.ora-notification-error button { display:inline-flex; align-items:center; gap:5px; color:var(--ora-ui-gold); cursor:pointer; }
+.ora-notification-toast { position:fixed; z-index:60; top:24px; right:24px; display:flex; gap:12px; align-items:flex-start; width:min(370px,calc(100vw - 32px)); padding:18px; border:1px solid var(--ora-ui-border-strong); border-radius:19px; background:var(--ora-ui-modal-glass); backdrop-filter:blur(32px); box-shadow:0 12px 40px #0002; color:var(--ora-ui-text); animation:ora-notification-arrive .28s ease-out; }.ora-notification-toast-content { flex:1; min-width:0; text-align:left; cursor:pointer; }.ora-notification-toast-content small { display:block; font-size:8px; letter-spacing:.15em; color:var(--ora-ui-gold); margin-bottom:7px; }.ora-notification-toast-content strong { display:block; font-size:12px; font-weight:650; }.ora-notification-toast-content > span { display:block; overflow-wrap:anywhere; font-size:11px; line-height:1.6; margin-top:5px; color:var(--ora-ui-muted); }.ora-notification-dismiss { display:grid; place-items:center; width:24px; height:24px; flex-shrink:0; border-radius:8px; color:var(--ora-ui-muted); cursor:pointer; }
+@keyframes ora-notification-arrive { from { opacity:0; transform:translateY(-8px); } to { opacity:1; transform:translateY(0); } }
+@media(max-width:767px) { .ora-desktop-notifications { display:none; }.ora-header-right { display:contents; }.ora-mobile-header-controls .ora-notification-bell { width:34px; height:34px; }.ora-mobile-header-controls .ora-notification-bell svg { width:16px; height:16px; }.ora-mobile-header-controls { gap:6px; }.ora-notifications.ora-modal { inset:8px 8px 8px auto; width:calc(100% - 16px); height:calc(100dvh - 16px); max-height:calc(100dvh - 16px); padding:26px 18px 20px; border-radius:22px; }.ora-notification-toast { top:12px; right:16px; }.ora-notification-heading h2 { font-size:24px; } }
+@media(prefers-reduced-motion:reduce) { .ora-notification-toast { animation:none; } }
+.ora-notifications .ora-modal-close { color:var(--ora-ui-muted); }
+.ora-notifications .ora-modal-close:hover { color:var(--ora-ui-gold); }
+
+
+/* Finite motion: reveal together on open, never wait for scrolling. */
+.ora-notifications.ora-modal[open] { animation:ora-notification-panel-in .38s cubic-bezier(.22,1,.36,1); }
+.ora-notification-heading > *, .ora-notification-toolbar, .ora-notification-footer {
+ animation:ora-notification-content-in .4s cubic-bezier(.22,1,.36,1) backwards;
+}
+.ora-notification-heading > small { animation-delay:50ms; }
+.ora-notification-heading > h2 { animation-delay:80ms; }
+.ora-notification-heading > p { animation-delay:110ms; }
+.ora-notification-toolbar { animation-delay:130ms; }
+.ora-notification-footer { animation-delay:180ms; }
+.ora-notification-heading-icon svg { transform-origin:50% 15%; animation:ora-notification-bell-ring .75s ease-in-out 100ms; }
+.ora-notification-item:nth-child(-n+6) { animation:ora-notification-content-in .36s cubic-bezier(.22,1,.36,1) backwards; }
+.ora-notification-item:nth-child(1) { animation-delay:120ms; }
+.ora-notification-item:nth-child(2) { animation-delay:165ms; }
+.ora-notification-item:nth-child(3) { animation-delay:210ms; }
+.ora-notification-item:nth-child(4) { animation-delay:255ms; }
+.ora-notification-item:nth-child(5) { animation-delay:300ms; }
+.ora-notification-item:nth-child(6) { animation-delay:345ms; }
+.ora-notification-empty { animation:ora-notification-content-in .35s ease-out backwards; }
+.ora-notification-count { animation:ora-notification-badge-in .32s cubic-bezier(.2,.8,.3,1.3); }
+.ora-notification-filters { position:relative; isolation:isolate; width:176px; }
+.ora-notification-filters button { position:relative; flex:1; justify-content:center; padding-inline:8px; transition:color .2s; }
+.ora-notification-filters button[aria-pressed="true"] { background:transparent; box-shadow:none; }
+.ora-notification-filter-pill { position:absolute; z-index:-1; inset:4px auto 4px 4px; width:calc((100% - 14px)/2); border-radius:24px; background:#e6ae48; box-shadow:0 2px 12px #d9a4411c; transition:transform .28s cubic-bezier(.22,1,.36,1); }
+.ora-notification-filters[data-filter="unread"] .ora-notification-filter-pill { transform:translateX(calc(100% + 6px)); }
+.ora-notification-item { transition:background-color .25s,border-color .25s; }
+.ora-notification-open svg { transition:transform .2s; }
+.ora-notification-item a:hover .ora-notification-open svg { transform:translate(2px,-2px); }
+.ora-notification-mark,.ora-notification-read,.ora-notification-dismiss { transition:transform .16s,background-color .2s,opacity .2s; }
+.ora-notification-mark:active:not(:disabled),.ora-notification-read:active:not(:disabled),.ora-notification-bell:active { transform:scale(.94); }
+.ora-notifications .ora-modal-close svg { transition:transform .22s; }
+.ora-notifications .ora-modal-close:hover svg { transform:rotate(90deg); }
+@keyframes ora-notification-panel-in { from { opacity:0; transform:translateX(22px); } to { opacity:1; transform:translateX(0); } }
+@keyframes ora-notification-content-in { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+@keyframes ora-notification-bell-ring { 0%,100% { transform:rotate(0); } 20% { transform:rotate(-12deg); } 40% { transform:rotate(10deg); } 60% { transform:rotate(-6deg); } 80% { transform:rotate(3deg); } }
+@keyframes ora-notification-badge-in { from { opacity:0; transform:scale(.7); } to { opacity:1; transform:scale(1); } }
+@media(prefers-reduced-motion:reduce) {
+ .ora-notifications.ora-modal[open],.ora-notifications *, .ora-notification-count { animation:none!important; transition:none!important; }
+ .ora-notification-bell:active,.ora-notification-mark:active:not(:disabled),.ora-notification-read:active:not(:disabled) { transform:none; }
+}
+
+.ora-notification-test { display:inline-flex; align-items:center; gap:7px; min-height:34px; margin-top:9px; padding:7px 11px; border:1px solid var(--ora-ui-border); border-radius:10px; background:var(--ora-ui-gold-soft); color:var(--ora-ui-gold); font-size:11px; font-weight:550; cursor:pointer; }
+.ora-notification-test:hover { border-color:var(--ora-ui-gold); }
+
+.ora-notification-unread-label { display:flex; align-items:center; gap:9px; color:var(--ora-ui-text); font-size:12px; font-weight:600; }
+.ora-notification-unread-label > span { display:grid; place-items:center; min-width:24px; height:24px; padding:0 7px; border:1px solid var(--ora-ui-border); border-radius:20px; background:var(--ora-ui-gold-soft); color:var(--ora-ui-gold); font-size:11px; }
+
+.ora-notification-history { display:inline-flex; align-items:center; gap:6px; min-height:34px; margin-top:9px; padding:7px 4px; margin-right:auto; border:0; border-radius:7px; background:transparent; color:var(--ora-ui-muted); font-size:10px; font-weight:500; cursor:pointer; transition:color .2s; }
+.ora-notification-history:hover { color:var(--ora-ui-gold); }

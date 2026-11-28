@@ -14,7 +14,7 @@ export const getStaffSession = cache(async () => {
 
   const { data, error: profileError } = await supabase
     .from("staff_profiles")
-    .select("id, first_name, last_name, phone, role, status, created_at, updated_at")
+    .select("id, first_name, last_name, phone, role, status, created_at, updated_at, avatar_path")
     .eq("id", user.id)
     .maybeSingle();
 

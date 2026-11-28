@@ -36,7 +36,7 @@ export async function signInStaff(credentials: LoginValues): Promise<StaffProfil
 
   const { data: profile, error: profileError } = await supabase
     .from("staff_profiles")
-    .select("id, first_name, last_name, phone, role, status, created_at, updated_at")
+    .select("id, first_name, last_name, phone, role, status, created_at, updated_at, avatar_path")
     .eq("id", data.user.id)
     .maybeSingle();
 

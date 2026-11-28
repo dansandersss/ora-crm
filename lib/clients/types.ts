@@ -1,6 +1,9 @@
 export type ClientStatus = "active" | "blocked";
 
+export type ClientLiveSession = { id: string; device_name: string; status: "active" | "paused"; ends_at: string; remaining_seconds?: number | null };
+
 export type ClientListItem = {
+  active_sessions?: ClientLiveSession[];
   id: string; full_name: string | null; phone: string; status: ClientStatus; avatar_url: string | null;
   created_at: string; loyalty_points: number; last_visit_at: string | null; total_count: number;
 };

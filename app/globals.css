@@ -247,3 +247,23 @@ input {
         display: none;
     }
 }
+
+/* Phone navigation reuses Sidebar rather than squeezing its desktop rail. */
+@media (max-width: 767px) {
+ .ora-sidebar { position:fixed!important; inset:auto 0 0!important; width:100%!important; height:calc(70px + env(safe-area-inset-bottom))!important; padding-bottom:env(safe-area-inset-bottom); border-right:0; border-top:1px solid #d9a44140; border-radius:0; }
+ .ora-sidebar > button,.ora-sidebar-brand,.ora-sidebar-user,.ora-sidebar > .pointer-events-none { display:none!important; }
+ .ora-sidebar nav { margin-top:0; height:70px; padding:6px; display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:2px; align-items:center; }
+ .ora-sidebar nav a { padding:5px 1px; height:54px; flex-direction:column; justify-content:center; gap:4px; font-size:9px; border-radius:10px; }
+ .ora-sidebar nav [data-sidebar-label] { display:block!important; visibility:visible!important; opacity:1!important; transform:none!important; }
+ .ora-sidebar nav [role="tooltip"] { display:none; }
+ .ora-sidebar + main { padding-bottom:calc(78px + env(safe-area-inset-bottom)); }
+ .ora-sidebar + main > div { padding-left:12px; padding-right:12px; }
+ .client-profile header { flex-wrap:wrap; }
+ .client-profile header h1 { overflow-wrap:anywhere; }
+ .ora-modal input,.ora-modal select,.ora-modal textarea { font-size:16px; }
+}
+@media (prefers-reduced-motion: reduce) { *,*::before,*::after { animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; } }
+
+/* Optional finishing accent for the shared GSAP block entrance. */
+.ora-motion-glint { position:absolute; z-index:3; top:0; left:0; width:65%; height:1px; opacity:0; pointer-events:none; background:linear-gradient(90deg,transparent,#ffd789,transparent); }
+@media(prefers-reduced-motion:reduce) { .ora-motion-glint { display:none; } }

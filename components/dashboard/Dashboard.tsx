@@ -1,11 +1,8 @@
 "use client";
 
-import type { MouseEvent, ReactNode } from "react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useGSAP } from "@gsap/react";
-import gsap from "gsap";
 import { ArrowLeft, History, RotateCcw } from "lucide-react";
 import {
   useDashboardActiveSessions,
@@ -16,15 +13,24 @@ import {
   useDashboardStations,
 } from "@/hooks/useDashboardQueries";
 import type { DeviceType, HistoryFilter } from "@/lib/dashboard/types";
-import { ActiveSessionCard, ActiveSessionSkeleton } from "./ActiveSessionCard";
+import { ActiveSessionCard } from "./ActiveSessionCard";
 import { DashboardHeader } from "./DashboardHeader";
-import { DashboardStats, DashboardStatsSkeleton } from "./DashboardStats";
+import { DashboardStats } from "./DashboardStats";
 import { SessionHistory } from "./SessionHistory";
 import { DashboardAtmosphere } from "./DashboardAtmosphere";
 
-export function Dashboard({ firstName, historyView }: { firstName: string; historyView: boolean }) {
-  const dashboardRef = useRef<HTMLDivElement>(null);
-  const viewAnimationReadyRef = useRef(false);
+import { usePremiumTilt } from "@/hooks/usePremiumTilt";
+import { useBlockTransitions } from "@/hooks/useBlockTransitions";
+import { getThemeSnapshot, oraGlassStyle, subscribeToTheme, type OraTheme } from "@/lib/theme";
+import { PageLoader } from "@/components/ui/PageLoader";
+import { BorderTrace } from "@/components/ui/BorderTrace";
+import "@/components/ui/Workspace.css";
+import "./Dashboard.css";
+
+export function Dashboard({ firstName, historyView, employeeName, initialTheme = "dark" }: { firstName: string; historyView: boolean; employeeName: string; initialTheme?: OraTheme }) {
+  const dashboardRef = useBlockTransitions<HTMLDivElement>();
+  const theme = useSyncExternalStore(subscribeToTheme, getThemeSnapshot, () => initialTheme);
+  const [initialReady, setInitialReady] = useState(false);
   const synchronizedSessionIdsRef = useRef<Set<string> | null>(null);
   const overview = useDashboardOverview();
   const stations = useDashboardStations();
@@ -103,54 +109,26 @@ export function Dashboard({ firstName, historyView }: { firstName: string; histo
 
     const currentSessionIds = new Set(activeSessions.data.map((session) => session.session_id));
     const previousSessionIds = synchronizedSessionIdsRef.current;
-    const sessionsChanged = previousSessionIds === null
-      || previousSessionIds.size !== currentSessionIds.size
-      || Array.from(previousSessionIds).some((sessionId) => !currentSessionIds.has(sessionId));
+    const sessionsChanged = previousSessionIds !== null && (
+      previousSessionIds.size !== currentSessionIds.size
+      || Array.from(previousSessionIds).some((sessionId) => !currentSessionIds.has(sessionId))
+    );
 
     synchronizedSessionIdsRef.current = currentSessionIds;
     if (sessionsChanged) void refreshRelatedDashboardData();
   }, [activeSessions.data, activeSessions.error, activeSessions.loading, refreshRelatedDashboardData]);
 
-  useGSAP(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const timeline = gsap.timeline({ defaults: { ease: "power3.out" } });
-    timeline
-      .fromTo("[data-dashboard-header]", { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.68 })
-      .fromTo("[data-stat-card]", { autoAlpha: 0, y: 18, scale: 0.985 }, {
-        autoAlpha: 1,
-        y: 0,
-        scale: 1,
-        duration: 0.68,
-        stagger: 0.075,
-      }, "-=0.42")
-      .fromTo("[data-dashboard-section-title]", { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.55 }, "-=0.34")
-      .fromTo("[data-dashboard-body]", { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.62 }, "-=0.34");
-    return () => timeline.kill();
-  }, { scope: dashboardRef });
-
-  useGSAP(() => {
-    if (!viewAnimationReadyRef.current) {
-      viewAnimationReadyRef.current = true;
-      return;
-    }
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    gsap.fromTo("[data-dashboard-view]", { autoAlpha: 0, y: 10 }, {
-      autoAlpha: 1,
-      y: 0,
-      duration: 0.52,
-      ease: "power3.out",
-      clearProps: "opacity,visibility,transform",
-    });
-  }, { scope: dashboardRef, dependencies: [historyView] });
+  const initialLoading = overview.loading || stations.loading || activeSessions.loading || historyCounts.loading || history.loading;
+  if (!initialReady && !initialLoading) setInitialReady(true);
 
   return (
-    <div ref={dashboardRef} className="relative min-h-[calc(100dvh-4rem)]">
+    <div ref={dashboardRef} className="home-page" data-theme={theme} data-motion-ready={initialReady} data-motion-view={historyView ? "history" : "active"}>
       <DashboardAtmosphere />
-      <div className="relative z-10 mx-auto w-full max-w-[1164px] px-4 py-5 sm:px-5 sm:py-6 xl:px-0 xl:py-7">
-        <div data-dashboard-header><DashboardHeader firstName={firstName} /></div>
+      {!initialReady ? <PageLoader label="Se încarcă pagina principală…" /> : <div className="home-workspace">
+        <div className="home-heading" data-motion="heading" data-motion-key="home-heading"><DashboardHeader employeeName={employeeName} initialTheme={initialTheme} firstName={firstName} subtitle="O privire de ansamblu asupra spațiului ORA." /></div>
 
         <div data-dashboard-stats className="mt-5">
-          {overview.loading ? <DashboardStatsSkeleton /> : overview.error || !visibleOverview ? (
+          {overview.error || !visibleOverview ? (
             <DashboardError message="Statisticile nu au putut fi încărcate." onRetry={overview.refetch} />
           ) : <DashboardStats overview={visibleOverview} />}
         </div>
@@ -162,7 +140,7 @@ export function Dashboard({ firstName, historyView }: { firstName: string; histo
           </div>
         ) : null}
 
-        <div key={historyView ? "history" : "standard"} data-dashboard-view className="mt-7 pb-9">
+        <div key={historyView ? "history" : "standard"} data-dashboard-view className="home-body">
           {historyView ? (
             <FullHistory
               history={history}
@@ -184,7 +162,7 @@ export function Dashboard({ firstName, historyView }: { firstName: string; histo
             />
           )}
         </div>
-      </div>
+      </div>}
     </div>
   );
 }
@@ -213,10 +191,11 @@ function StandardDashboard({
 }) {
   const sessions = activeSessions.data ?? [];
   const showEmpty = !activeSessions.loading && !activeSessions.error && sessions.length === 0;
+  const emptyTiltRef = usePremiumTilt<HTMLDivElement>(showEmpty);
 
   return (
     <section>
-      <div data-dashboard-section-title className="mb-5 flex items-center justify-between gap-4">
+      <div data-motion="toolbar" data-motion-key="section-title" data-dashboard-section-title className="mb-5 flex items-center justify-between gap-4">
         <h2 className="text-xl font-bold text-white sm:text-2xl">Sesiuni <span className="text-[#e7a52d]">active</span></h2>
         {sessions.length > 0 ? (
           <DashboardViewLink href="/dashboard?view=history" className="inline-flex items-center gap-2 text-sm font-medium text-white/55 transition-colors duration-300 hover:text-[#e7a52d] focus-visible:outline-none focus-visible:text-[#e7a52d]">
@@ -228,13 +207,17 @@ function StandardDashboard({
       <div data-dashboard-body>
         {activeSessions.error ? (
           <DashboardError message="Sesiunile active nu au putut fi încărcate." onRetry={activeSessions.refetch} />
-        ) : activeSessions.loading ? (
-          <div className="grid gap-5 xl:grid-cols-2"><ActiveSessionSkeleton /><ActiveSessionSkeleton /></div>
+
         ) : showEmpty ? (
-          <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(420px,520px)]">
-            <div className="ora-glass-panel rounded-[20px] border border-[#d9a441]/24 bg-[linear-gradient(135deg,rgba(49,43,36,.62),rgba(18,19,21,.7))] p-5 shadow-[0_18px_48px_rgba(0,0,0,.2),inset_0_1px_0_rgba(255,255,255,.035)]">
-              <p className="font-semibold text-white/90">Nici o sesiune activă</p>
-              <p className="mt-2 text-sm text-white/48">Nu ai nici o sesiune activă la moment! <span className="text-[#e7a52d]">Chill Out!</span></p>
+          <div className="home-empty-layout">
+            <div data-motion="card" data-motion-key="empty">
+            <div ref={emptyTiltRef} className="home-empty home-panel ora-tilt-card" style={oraGlassStyle}>
+              <BorderTrace />
+              <span className="home-eyebrow">ORA · LIVE</span>
+              <h3>Pregătiți pentru următoarea rundă</h3>
+              <p>Nu sunt sesiuni active acum. Stațiile sunt pregătite pentru clienții tăi.</p>
+              <Link href="/sessions" className="home-primary">Vezi stațiile <span aria-hidden="true">↗</span></Link>
+            </div>
             </div>
             <SessionHistory
               variant="compact"
@@ -259,7 +242,7 @@ function StandardDashboard({
             {sessions.map((session) => {
               const isOnlyActiveSession = sessions.length === 1;
               return (
-                <div key={session.session_id} className={isOnlyActiveSession ? "xl:col-span-2 xl:mx-auto xl:w-full xl:max-w-[900px]" : undefined}>
+                <div key={session.session_id} className={isOnlyActiveSession ? "xl:col-span-2 xl:w-full" : undefined}>
                   <ActiveSessionCard session={session} onExpire={onExpire} onUpdate={onUpdateSession} featured={isOnlyActiveSession} />
                 </div>
               );
@@ -280,7 +263,7 @@ function FullHistory({ history, counts, availableTypes, filter, onFilterChange }
 }) {
   return (
     <section>
-      <div data-dashboard-section-title className="mb-5 flex items-center justify-between gap-4">
+      <div data-motion="toolbar" data-motion-key="section-title" data-dashboard-section-title className="mb-5 flex items-center justify-between gap-4">
         <h2 className="text-xl font-bold text-white sm:text-2xl">Istoric <span className="text-[#e7a52d]">Sesiuni</span></h2>
         <DashboardViewLink href="/dashboard" className="inline-flex items-center gap-2 text-sm font-medium text-white/55 transition-colors hover:text-[#e7a52d]"><ArrowLeft className="size-4" /> Înapoi</DashboardViewLink>
       </div>
@@ -319,31 +302,5 @@ function DashboardError({ message, onRetry }: { message: string; onRetry: () => 
 }
 
 function DashboardViewLink({ href, className, children }: { href: string; className: string; children: ReactNode }) {
-  const router = useRouter();
-
-  const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
-    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      router.push(href, { scroll: false });
-      return;
-    }
-    const view = event.currentTarget.closest<HTMLElement>("[data-dashboard-view]");
-    if (!view) {
-      router.push(href, { scroll: false });
-      return;
-    }
-    gsap.to(view, {
-      autoAlpha: 0,
-      y: -8,
-      duration: 0.22,
-      ease: "power2.in",
-      onComplete: () => router.push(href, { scroll: false }),
-    });
-  };
-
-  return (
-    <Link href={href} onClick={handleClick} className={className}>{children}</Link>
-  );
+  return <Link href={href} scroll={false} className={className}>{children}</Link>;
 }
-

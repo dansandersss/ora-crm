@@ -88,9 +88,7 @@ export const AuthInput = forwardRef<HTMLInputElement, AuthInputProps>(
                         ref={ref}
                         type={inputType}
                         aria-invalid={Boolean(error)}
-                        aria-describedby={
-                            error ? `${props.id}-error` : undefined
-                        }
+                        aria-describedby={error ? `${props.id}-error` : props["aria-describedby"]}
                         className="
               h-full min-w-0 flex-1
               bg-transparent

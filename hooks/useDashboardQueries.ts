@@ -30,21 +30,28 @@ function usePollingQuery<T>(query: () => Promise<T>, intervalMs: number | null):
     queryRef.current = query;
   }, [query]);
 
+  const inFlight = useRef(0);
+  const requestSequence = useRef(0);
   const refetch = useCallback(async () => {
+    const request = ++requestSequence.current;
+    inFlight.current += 1;
     try {
       const data = await queryRef.current();
-      setState({ data, error: false, loading: false });
+      if (request === requestSequence.current) setState({ data, error: false, loading: false });
     } catch (error) {
       console.error("Dashboard RPC failed", error);
-      setState((current) => ({ ...current, error: true, loading: false }));
-    }
+      if (request === requestSequence.current) setState((current) => ({ ...current, error: true, loading: false }));
+    } finally { inFlight.current -= 1; }
   }, []);
 
   useEffect(() => {
     void refetch();
-    if (!intervalMs) return;
-    const interval = window.setInterval(() => void refetch(), intervalMs);
-    return () => window.clearInterval(interval);
+    const update = () => { if (document.visibilityState === "visible" && inFlight.current === 0) void refetch(); };
+    const interval = intervalMs ? window.setInterval(update, intervalMs) : undefined;
+    window.addEventListener("focus", update);
+    window.addEventListener("ora:activity", update);
+    document.addEventListener("visibilitychange", update);
+    return () => { window.clearInterval(interval); window.removeEventListener("focus", update); window.removeEventListener("ora:activity", update); document.removeEventListener("visibilitychange", update); requestSequence.current += 1; };
   }, [intervalMs, refetch]);
 
   return { ...state, refetch };
@@ -97,7 +104,7 @@ export function useDashboardStations() {
 export function useDashboardActiveSessions() {
   const supabase = useMemo(() => createClient(), []);
   const query = useCallback(async () => {
-    const { data, error } = await supabase.rpc("get_crm_dashboard_active_sessions");
+    const { data, error } = await supabase.rpc("get_crm_dashboard_active_sessions_v2");
     if (error) throw error;
     return ((data ?? []) as DashboardActiveSession[]).map((session) => ({
       ...session,
@@ -141,7 +148,9 @@ export function useDashboardHistory(filter: HistoryFilter) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
 
+  const historyRequest = useRef(0);
   const fetchPage = useCallback(async (targetPage: number) => {
+    const request = ++historyRequest.current;
     setLoading(true);
     try {
       const { data, error: rpcError } = await supabase.rpc("get_crm_dashboard_history", {
@@ -158,21 +167,22 @@ export function useDashboardHistory(filter: HistoryFilter) {
         amount_paid_mdl: numeric(item.amount_paid_mdl),
         total_count: numeric(item.total_count),
       }));
+      if (request !== historyRequest.current) return;
       setItems(rows);
       setTotal(rows[0]?.total_count ?? 0);
       setPage(targetPage);
       setError(false);
     } catch (rpcError) {
       console.error("Dashboard history RPC failed", rpcError);
-      setError(true);
+      if (request === historyRequest.current) setError(true);
     } finally {
-      setLoading(false);
+      if (request === historyRequest.current) setLoading(false);
     }
   }, [filter, supabase]);
 
   useEffect(() => {
     const timeout = window.setTimeout(() => void fetchPage(0), 0);
-    return () => window.clearTimeout(timeout);
+    return () => { window.clearTimeout(timeout); historyRequest.current += 1; };
   }, [fetchPage]);
 
   const previousPage = useCallback(() => {
@@ -201,31 +211,14 @@ export function useDashboardHistory(filter: HistoryFilter) {
 export function useDashboardHistoryCounts() {
   const supabase = useMemo(() => createClient(), []);
   const query = useCallback(async () => {
-    const uniqueSessions = new Map<string, DashboardHistoryItem>();
-    const pageSize = 200;
-    let offset = 0;
-    let total = Number.POSITIVE_INFINITY;
-
-    while (offset < total) {
-      const { data, error } = await supabase.rpc("get_crm_dashboard_history", {
-        p_device_type: null,
-        p_limit: pageSize,
-        p_offset: offset,
-      });
-      if (error) throw error;
-
-      const rows = (data ?? []) as DashboardHistoryItem[];
-      if (rows.length === 0) break;
-      total = numeric(rows[0]?.total_count);
-      rows.forEach((row) => uniqueSessions.set(row.session_id, row));
-      offset += rows.length;
-    }
-
-    const counts: HistoryCounts = { all: uniqueSessions.size, pc: 0, ps5: 0, xbox: 0, cinema: 0 };
-    uniqueSessions.forEach((session) => {
-      if (session.device_type in counts) counts[session.device_type] += 1;
-    });
-    return counts;
+    const { data, error } = await supabase.rpc("get_crm_dashboard_history_counts");
+    if (error) throw error;
+    if (!data || typeof data !== "object") throw new Error("Dashboard history counts unavailable");
+    const row = data as Record<string, unknown>;
+    return {
+      all: numeric(row.all), pc: numeric(row.pc), ps5: numeric(row.ps5),
+      xbox: numeric(row.xbox), cinema: numeric(row.cinema),
+    } satisfies HistoryCounts;
   }, [supabase]);
 
   return usePollingQuery(query, null);

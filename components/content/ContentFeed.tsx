@@ -1,15 +1,18 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { ImagePlus, LoaderCircle, Pencil, Plus, RefreshCw, Trash2, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
-import { ClientProfileAtmosphere } from "@/components/clients/ClientProfileAtmosphere";
+import { DashboardAtmosphere } from "@/components/dashboard/DashboardAtmosphere";
+import { PageLoader } from "@/components/ui/PageLoader";
+import { useBlockTransitions } from "@/hooks/useBlockTransitions";
+import { getThemeSnapshot, oraGlassStyle, subscribeToTheme, type OraTheme } from "@/lib/theme";
 import { Modal } from "@/components/ui/Modal";
 import { FilterChips } from "@/components/ui/FilterChips";
 import { formatOraDate } from "@/lib/dashboard/format";
-import "@/components/clients/ClientProfile.css";
+import "@/components/ui/Workspace.css";
 import "./ContentFeed.css";
 
 type Category = "news" | "promotions" | "games" | "events";
@@ -20,7 +23,9 @@ const labelFor = (category: Category) => categories.find(item => item.value === 
 const statusFor = (post: Post, now: number) => post.status === "draft" ? "draft" : new Date(post.published_at!).getTime() > now ? "scheduled" : "published";
 const inputClass = "mt-2 w-full rounded-xl border border-white/15 bg-black/25 px-3 py-2.5 text-sm text-white outline-none transition focus:border-[#efb349] disabled:opacity-60";
 
-export function ContentFeed() {
+export function ContentFeed({ employeeName, initialTheme = "dark" }: { employeeName: string; initialTheme?: OraTheme }) {
+  const motionRef = useBlockTransitions<HTMLDivElement>();
+  const theme = useSyncExternalStore(subscribeToTheme, getThemeSnapshot, () => initialTheme);
   const supabase = useMemo(() => createClient(), []);
   const [posts,setPosts] = useState<Post[]>([]);
   const [urls,setUrls] = useState<Record<string,string>>({});
@@ -34,28 +39,41 @@ export function ContentFeed() {
   const [now,setNow] = useState(0);
   const writeBusy = useRef(false);
   const sequence = useRef(0);
+  const loadingRequests = useRef(0);
+  const imageCache = useRef(new Map<string, { url: string; expiresAt: number }>());
   const load = useCallback(async () => {
     const request = ++sequence.current;
+    loadingRequests.current += 1;
     try {
       const {data,error:readError} = await supabase.from("feed_posts").select("*").is("archived_at",null).order("created_at",{ascending:false});
       if (readError) throw readError;
       const rows = (data ?? []) as Post[];
       const paths = [...new Set(rows.flatMap(post => post.image_paths))];
       const images: Record<string,string> = {};
-      if (paths.length) {
-        const {data:signed} = await supabase.storage.from("feed-images").createSignedUrls(paths,3600);
-        for (const entry of signed ?? []) if (entry.path && entry.signedUrl) images[entry.path] = entry.signedUrl;
+      const pendingPaths = paths.filter(path => {
+        const cached = imageCache.current.get(path);
+        if (cached && cached.expiresAt > Date.now()) { images[path] = cached.url; return false; }
+        return true;
+      });
+      if (pendingPaths.length) {
+        const {data:signed,error:imageError} = await supabase.storage.from("feed-images").createSignedUrls(pendingPaths,3600);
+        if (imageError || signed?.some(entry => entry.error)) throw imageError ?? new Error("Feed image unavailable");
+        for (const entry of signed ?? []) if (entry.path && entry.signedUrl) {
+          images[entry.path] = entry.signedUrl;
+          imageCache.current.set(entry.path, { url:entry.signedUrl, expiresAt:Date.now()+45*60_000 });
+        }
       }
+      for (const path of imageCache.current.keys()) if (!paths.includes(path)) imageCache.current.delete(path);
       if (request !== sequence.current) return;
       setPosts(rows); setUrls(images); setError(null); setNow(Date.now());
     } catch { if (request === sequence.current) setError("Postările nu au putut fi încărcate. Încearcă din nou."); }
-    finally { if (request === sequence.current) setLoading(false); }
+    finally { loadingRequests.current -= 1; if (request === sequence.current) setLoading(false); }
   }, [supabase]);
-  useEffect(() => { const timer=window.setTimeout(() => void load(),0); const interval=window.setInterval(() => { if(document.visibilityState === "visible") void load(); },60000); return () => { clearTimeout(timer); clearInterval(interval); }; },[load]);
+  useEffect(() => { const timer=window.setTimeout(() => void load(),0); const interval=window.setInterval(() => { if(document.visibilityState === "visible" && loadingRequests.current === 0) void load(); },60000); return () => { clearTimeout(timer); clearInterval(interval); sequence.current += 1; }; },[load]);
   const save = async (payload: Payload, original: Post | null) => {
     const response = original
       ? await supabase.from("feed_posts").update(payload).eq("id",payload.id).eq("updated_at",original.updated_at).select("id").maybeSingle()
-      : await supabase.from("feed_posts").upsert(payload,{onConflict:"id"}).select("id").single();
+      : await supabase.from("feed_posts").insert(payload).select("id").single();
     if(response.error) throw new Error("Postarea nu a putut fi salvată. Verifică accesul și încearcă din nou.");
     if(!response.data) throw new Error("Postarea s-a modificat între timp. Închide editorul și reîncarcă lista.");
     setNotice(payload.status === "draft" ? "Ciorna a fost salvată." : new Date(payload.published_at!).getTime()>Date.now() ? "Postarea a fost programată." : "Postarea a fost publicată.");
@@ -83,20 +101,23 @@ export function ContentFeed() {
     finally{writeBusy.current=false;setWorking(null);}
   };
   const visible = posts.filter(post => filter === "all" || post.category === filter);
-  return <div className="client-profile feed-page relative min-h-full"><ClientProfileAtmosphere/><div className="relative z-10 mx-auto max-w-[1164px] px-1 py-2 sm:px-2">
-    <DashboardHeader title={{before:"Con",accent:"ținut"}} subtitle={null}/>
-    <div className="mt-6 flex flex-wrap items-center justify-between gap-4"><FilterChips ariaLabel="Categorii postări" value={filter} onChange={setFilter} items={[{value:"all",label:"Toate",count:posts.length},...categories.map(category=>({...category,count:posts.filter(post=>post.category===category.value).length}))]}/><button type="button" onClick={()=>setEditor("new")} className="feed-new inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#d9a441]/50 bg-[#d9a441]/10 px-5 py-3 font-semibold text-white transition hover:-translate-y-0.5 hover:bg-[#d9a441]/20"><Plus className="size-4 text-[#efb349]"/>Postare <span className="text-[#efb349]">nouă</span></button></div>
-    {notice?<p role="status" className="client-notice mt-5 rounded-xl border border-[#d9a441]/25 bg-[#d9a441]/10 p-3 text-sm text-[#f8d18a]">{notice}</p>:null}
+  return <div ref={motionRef} className="feed-page" data-theme={theme} data-motion-ready={!loading} data-motion-view={filter}>
+    <DashboardAtmosphere />
+    {loading ? <PageLoader label="Se încarcă postările…" /> : <div className="feed-workspace">
+    <div className="feed-heading" data-motion="heading" data-motion-key="feed-heading"><DashboardHeader title={{before:"Con",accent:"ținut"}} subtitle="Noutăți, jocuri și evenimente pentru comunitatea ORA." employeeName={employeeName} initialTheme={initialTheme}/></div>
+    <div className="feed-toolbar" data-motion="toolbar" data-motion-key="feed-toolbar"><FilterChips style={oraGlassStyle} ariaLabel="Categorii postări" value={filter} onChange={setFilter} items={[{value:"all",label:"Toate",count:posts.length},...categories.map(category=>({...category,count:posts.filter(post=>post.category===category.value).length}))]}/><div className="feed-toolbar-actions"><button type="button" className="feed-refresh" style={oraGlassStyle} aria-label="Reîncarcă postările" onClick={()=>void load()}><RefreshCw size={18}/></button><button type="button" onClick={()=>setEditor("new")} className="feed-new"><Plus size={18}/>Postare nouă</button></div></div>
+    {notice?<p role="status" className="feed-notice">{notice}</p>:null}
     {error?<div role="alert" className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-300/25 bg-red-500/5 p-3 text-sm text-red-100">{error}<button onClick={()=>void load()} className="inline-flex cursor-pointer items-center gap-2 text-[#efb349]"><RefreshCw className="size-4"/>Reîncearcă</button></div>:null}
-    <section aria-label="Postări ORA" className="mt-6 space-y-4">{loading?<div role="status" className="grid min-h-60 place-items-center"><LoaderCircle className="size-6 animate-spin text-[#efb349]"/><span className="sr-only">Se încarcă postările</span></div>:visible.length?visible.map((post,index)=>{
+    <section aria-label="Postări ORA" className="feed-posts">{visible.length?visible.map((post)=>{
       const status=statusFor(post,now);
-      return <article key={post.id} className="client-glass feed-card client-enter flex flex-wrap items-center gap-5 rounded-[22px] border p-4 sm:flex-nowrap sm:p-5" style={{animationDelay:`${Math.min(index,6)*60}ms`}}>
-        <button onClick={()=>setEditor(post)} aria-label={`Editează ${post.title}`} className="feed-cover relative grid h-[96px] w-[166px] shrink-0 cursor-pointer place-items-center overflow-hidden rounded-[18px] border border-[#d9a441]/30 bg-[#d9a441]/5 text-[#efb349]">{urls[post.image_paths[0]]?<Image unoptimized fill sizes="(max-width: 639px) 100vw, 166px" src={urls[post.image_paths[0]]} alt="" className="object-cover object-center"/>:<ImagePlus className="size-8" strokeWidth={1.25}/>}</button>
-        <div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-3"><button onClick={()=>setEditor(post)} className="cursor-pointer break-words text-left text-lg font-semibold text-white transition hover:text-[#efb349] sm:text-xl">{post.title}</button><span className={`feed-status ${status}`}>{status==="published"?"Publicată":status==="scheduled"?"Programată":"Ciornă"}</span></div><p className="mt-2 text-xs text-white/45">{labelFor(post.category)} · {post.image_paths.length} {post.image_paths.length===1?"imagine":"imagini"} · {formatOraDate(post.published_at ?? post.created_at)}</p><p className="mt-2 line-clamp-2 whitespace-pre-line text-sm leading-6 text-white/55">{post.body}</p></div>
-        <div className="ml-auto flex shrink-0 items-center gap-2"><button type="button" role="switch" aria-checked={status==="published"} aria-label={`${status==="published"?"Retrage":"Publică acum"}: ${post.title}`} disabled={working!==null} onClick={()=>void toggle(post)} className={`feed-switch ${status==="published"?"on":""}`}><span/>{working===post.id?<LoaderCircle className="absolute size-4 animate-spin"/>:null}</button><button onClick={()=>setEditor(post)} aria-label={`Modifică ${post.title}`} className="feed-icon"><Pencil className="size-4"/></button><button disabled={working!==null} onClick={()=>setArchive(post)} aria-label={`Arhivează ${post.title}`} className="feed-icon hover:text-red-200"><Trash2 className="size-4"/></button></div>
+      return <article key={post.id} className="feed-card" style={oraGlassStyle} data-motion="card" data-motion-key={post.id}>
+        <button type="button" className="feed-card-open" onClick={()=>setEditor(post)} aria-label={`Editează ${post.title}`} />
+        <div data-motion-detail="media" className="feed-cover relative grid h-[96px] w-[166px] shrink-0 cursor-pointer place-items-center overflow-hidden rounded-[18px] border border-[#d9a441]/30 bg-[#d9a441]/5 text-[#efb349]">{urls[post.image_paths[0]]?<Image unoptimized fill sizes="(max-width: 639px) 100vw, 166px" src={urls[post.image_paths[0]]} alt="" className="object-cover object-center"/>:<ImagePlus className="size-8" strokeWidth={1.25}/>}</div>
+        <div className="feed-copy min-w-0 flex-1"><div className="flex flex-wrap items-center gap-3"><h2 className="break-words">{post.title}</h2><span className={`feed-status ${status}`}>{status==="published"?"Publicată":status==="scheduled"?"Programată":"Ciornă"}</span></div><p className="mt-2 text-xs text-white/45">{labelFor(post.category)} · {post.image_paths.length} {post.image_paths.length===1?"imagine":"imagini"} · {formatOraDate(post.published_at ?? post.created_at)}</p><p className="mt-2 line-clamp-2 whitespace-pre-line text-sm leading-6 text-white/55">{post.body}</p></div>
+        <div className="feed-card-actions"><button type="button" role="switch" aria-checked={status==="published"} aria-label={`${status==="published"?"Retrage":"Publică acum"}: ${post.title}`} disabled={working!==null} onClick={()=>void toggle(post)} className={`feed-switch ${status==="published"?"on":""}`}><span/>{working===post.id?<LoaderCircle className="absolute size-4 animate-spin"/>:null}</button><button onClick={()=>setEditor(post)} aria-label={`Modifică ${post.title}`} className="feed-icon"><Pencil className="size-4"/></button><button disabled={working!==null} onClick={()=>setArchive(post)} aria-label={`Arhivează ${post.title}`} className="feed-icon hover:text-red-200"><Trash2 className="size-4"/></button></div>
       </article>;
-    }):<div className="client-glass rounded-[22px] border p-12 text-center"><ImagePlus className="mx-auto size-9 text-[#efb349]/60"/><h2 className="mt-4 font-semibold text-white">{posts.length?"Nicio postare în această categorie":"Prima noutate începe aici"}</h2><p className="mt-2 text-sm text-white/50">Creează o postare pentru comunitatea ORA.</p><button onClick={()=>setEditor("new")} className="mt-5 cursor-pointer text-sm font-semibold text-[#efb349]">+ Postare nouă</button></div>}</section>
-  </div>{editor?<PostEditor key={editor==="new"?"new":editor.id} post={editor==="new"?null:editor} existingUrls={urls} onClose={()=>setEditor(null)} onSave={save}/>:null}
+    }):<div className="feed-empty" style={oraGlassStyle} data-motion="card" data-motion-key={`empty-${filter}`}><ImagePlus className="mx-auto size-9 text-[#efb349]/60"/><h2 className="mt-4 font-semibold text-white">{posts.length?"Nicio postare în această categorie":"Prima noutate începe aici"}</h2><p className="mt-2 text-sm text-white/50">Creează o postare pentru comunitatea ORA.</p><button onClick={()=>setEditor("new")} className="mt-5 cursor-pointer text-sm font-semibold text-[#efb349]">+ Postare nouă</button></div>}</section>
+  </div>}{editor?<PostEditor key={editor==="new"?"new":editor.id} post={editor==="new"?null:editor} existingUrls={urls} onClose={()=>setEditor(null)} onSave={save}/>:null}
   {archive?<Modal titleId="archive-post-title" busy={working!==null} onClose={()=>setArchive(null)}><h2 id="archive-post-title" className="text-xl font-bold">Arhivezi postarea?</h2><p className="mt-3 text-sm leading-6 text-white/60">„{archive.title}” nu va mai apărea în feedul public. Datele rămân păstrate.</p>{error?<p role="alert" className="mt-3 text-sm text-red-200">{error}</p>:null}<div className="mt-6 flex justify-end gap-3"><button disabled={working!==null} onClick={()=>setArchive(null)} className="cursor-pointer px-3 text-sm text-white/60">Anulează</button><button disabled={working!==null} onClick={()=>void archivePost()} className="cursor-pointer rounded-xl bg-[#efb349] px-4 py-2.5 text-sm font-bold text-[#241604]">{working?"Se arhivează…":"Arhivează"}</button></div></Modal>:null}</div>;
 }
 

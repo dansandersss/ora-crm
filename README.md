@@ -12,7 +12,7 @@ Next.js App Router control panel for ORA staff. Staff credentials and sessions a
 
 ## Existing database contract
 
-The application consumes the existing `public.staff_profiles` table. It does not insert, update, or delete staff profiles from the browser.
+The application consumes the existing `public.staff_profiles` table. Active employees can update only their own first name, last name, phone, and avatar path. Row policies and column grants keep IDs, roles, status, and timestamps protected. Profile photos use the private `staff-avatars` bucket and an authenticated same-origin image endpoint; see `docs/employee-profiles.sql`. Staff creation and access approval remain administrator-controlled.
 
 The existing `auth.users` trigger creates a profile only when signup metadata contains:
 
@@ -67,3 +67,7 @@ Supabase's default mailer is suitable only for limited development testing. Befo
 - `disabled` staff are blocked.
 - Only `active` staff can enter `/dashboard`.
 - Authorization reads `role` and `status` from `staff_profiles`, never from user-editable auth metadata.
+
+### Staff notifications
+
+The shared header bell opens a glass notification drawer on desktop and mobile. Active staff see unread session events and extension requests from the latest 100 events. Read notifications leave the default list and remain accessible through a subtle footer history option; read receipts belong to the signed-in employee and persist in Supabase. Database triggers capture changes from both CRM and client applications. Supabase Realtime delivers new activity, with a visible-tab check every 60 seconds and a refresh when returning to the app. The first load does not show historical pop-up alerts. These are in-app alerts; OS push notifications are not enabled. See `docs/notifications.sql` for the applied schema and history seed.

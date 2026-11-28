@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 const allowedTypes = new Set<EmailOtpType>(["email", "signup", "recovery"]);
 
 function safeNextPath(value: string | null) {
-  if (!value || !value.startsWith("/") || value.startsWith("//")) return "/login";
+  if (!value || !value.startsWith("/") || value.startsWith("//") || value.includes("\\") || /[\u0000-\u001f]/.test(value)) return "/login";
   return value;
 }
 

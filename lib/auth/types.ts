@@ -6,6 +6,7 @@ export type StaffProfile = {
   first_name: string;
   last_name: string;
   phone: string | null;
+  avatar_path: string | null;
   role: StaffRole;
   status: StaffStatus;
   created_at: string;

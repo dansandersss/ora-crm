@@ -9,7 +9,9 @@ export function usePremiumTilt<T extends HTMLElement>(enabled = true) {
 
   useGSAP(() => {
     const element = ref.current;
-    if (!enabled || !element || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!enabled || !element) return;
+    const media = gsap.matchMedia();
+    media.add("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)", () => {
 
     gsap.set(element, {
       transformPerspective: 1050,
@@ -21,6 +23,7 @@ export function usePremiumTilt<T extends HTMLElement>(enabled = true) {
     const y = gsap.quickTo(element, "y", { duration: 0.42, ease: "power3.out" });
 
     const handlePointerMove = (event: PointerEvent) => {
+      if (event.pointerType === "touch") return;
       const bounds = element.getBoundingClientRect();
       const xRatio = (event.clientX - bounds.left) / bounds.width;
       const yRatio = (event.clientY - bounds.top) / bounds.height;
@@ -46,6 +49,8 @@ export function usePremiumTilt<T extends HTMLElement>(enabled = true) {
       element.removeEventListener("pointerleave", handlePointerLeave);
       gsap.killTweensOf(element);
     };
+    });
+    return () => media.revert();
   }, { scope: ref, dependencies: [enabled] });
 
   return ref;

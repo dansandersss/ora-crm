@@ -12,6 +12,7 @@ function copyCookies(source: NextResponse, target: NextResponse) {
 }
 
 export async function updateSession(request: NextRequest) {
+  if (request.nextUrl.pathname === "/api/feed") return NextResponse.next({ request });
   let response = NextResponse.next({ request });
   const { url, publishableKey } = getSupabaseConfig();
   const rememberSession = request.cookies.get(REMEMBER_SESSION_COOKIE)?.value !== "0";
@@ -37,7 +38,7 @@ export async function updateSession(request: NextRequest) {
   });
 
   const { data } = await supabase.auth.getClaims();
-  const isProtectedRoute = request.nextUrl.pathname.startsWith("/dashboard");
+  const isProtectedRoute = ["/dashboard", "/clients", "/sessions", "/content", "/statistics", "/more", "/profile"].some(path => request.nextUrl.pathname === path || request.nextUrl.pathname.startsWith(`${path}/`));
 
   if (isProtectedRoute && !data?.claims?.sub) {
     const loginUrl = request.nextUrl.clone();

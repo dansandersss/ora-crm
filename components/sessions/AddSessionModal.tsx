@@ -65,10 +65,11 @@ export function AddSessionModal({
 
   useEffect(() => {
     if (!open || mode !== "gaming") return;
+    let active = true;
     const id = window.setTimeout(() => {
-      void searchCustomers(customerSearch).then(setCustomers).catch(() => setCustomers([]));
+      void searchCustomers(customerSearch).then(rows => { if (active) setCustomers(rows); }).catch(() => { if (active) setCustomers([]); });
     }, 160);
-    return () => window.clearTimeout(id);
+    return () => { active = false; window.clearTimeout(id); };
   }, [customerSearch, mode, open, searchCustomers]);
 
   const selectableCustomers = useMemo(() => customers.filter((customer) => (

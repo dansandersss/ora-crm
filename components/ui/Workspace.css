@@ -1,0 +1,192 @@
+/* Shared ORA workspace theme, navigation and responsive gutters. */
+body:has(:is(.sessions-page,.home-page,.clients-page,.feed-page,.stats-page,.more-page,.employee-page)) {
+  --ora-ui-page: #0c0b0a;
+  --ora-ui-glass: linear-gradient(135deg,#d3ae6d16,#18171777 48%,#17171999);
+  --ora-ui-panel: #1d1a16;
+  --ora-ui-modal-glass: linear-gradient(135deg,rgba(57,45,27,.28),rgba(26,24,21,.32) 48%,rgba(20,20,21,.38));
+  --ora-ui-raised: #212226;
+  --ora-ui-text: #f3f0e9;
+  --ora-ui-muted: #bab4a9;
+  --ora-ui-border: #dbb86d25;
+  --ora-ui-border-strong: #dbb86d40;
+  --ora-ui-gold: #f0bb53;
+  --ora-ui-gold-soft: #dba74414;
+  --ora-ui-shadow: 0 8px 28px #00000016;
+  --ora-ui-input: #151619;
+  --ora-ui-on-gold: #251b0b;
+  color-scheme: dark;
+}
+
+body:has([data-ora-workspace-theme="light"]) {
+  --ora-ui-page: #ffffff;
+  --ora-ui-glass: #ffffff;
+  --ora-ui-panel: #ffffff;
+  --ora-ui-modal-glass: rgba(255,255,255,.88);
+  --ora-ui-raised: #f5f5f5;
+  --ora-ui-text: #151515;
+  --ora-ui-muted: #737373;
+  --ora-ui-border: #15151514;
+  --ora-ui-border-strong: #15151526;
+  --ora-ui-gold: #d9a441;
+  --ora-ui-gold-soft: #d9a44112;
+  --ora-ui-shadow: 0 8px 24px #15151506;
+  --ora-ui-input: #ffffff;
+  --ora-ui-on-gold: #151515;
+  --ora-gold: #d9a441;
+  --ora-gold-bright: #ffa600;
+  --ora-warm: #ffa600;
+  background:#ffffff;
+  color-scheme: light;
+}
+
+body:has(:is(.sessions-page,.home-page,.clients-page,.feed-page,.stats-page,.more-page,.employee-page)) .ora-sidebar + main { background:var(--ora-ui-page); color:var(--ora-ui-text); }
+
+body:has(:is(.sessions-page,.home-page,.clients-page,.feed-page,.stats-page,.more-page,.employee-page)) .ora-sidebar { background:var(--ora-ui-panel); color:var(--ora-ui-text); border-color:var(--ora-ui-border); box-shadow:none; }
+
+body:has(:is(.sessions-page,.home-page,.clients-page,.feed-page,.stats-page,.more-page,.employee-page)) .ora-sidebar > .pointer-events-none { display:none; }
+
+body:has(:is(.sessions-page,.home-page,.clients-page,.feed-page,.stats-page,.more-page,.employee-page)) .ora-sidebar nav a { font-size:13px; transition:color .18s,background-color .18s,border-color .18s; }
+
+body:has(:is(.sessions-page,.home-page,.clients-page,.feed-page,.stats-page,.more-page,.employee-page)) .ora-sidebar nav a:not([aria-current]) { color:var(--ora-ui-muted); }
+
+body:has(:is(.sessions-page,.home-page,.clients-page,.feed-page,.stats-page,.more-page,.employee-page)) .ora-sidebar nav a:hover { color:var(--ora-ui-gold); background:var(--ora-ui-gold-soft); }
+
+body:has(:is(.sessions-page,.home-page,.clients-page,.feed-page,.stats-page,.more-page,.employee-page)) .ora-sidebar nav a[aria-current] { color:var(--ora-ui-gold); background:var(--ora-ui-gold-soft); border-color:#bd913637; box-shadow:none; }
+
+body:has(:is(.sessions-page,.home-page,.clients-page,.feed-page,.stats-page,.more-page,.employee-page)) .ora-sidebar-user { border-color:var(--ora-ui-border); }
+
+body:has(:is(.sessions-page,.home-page,.clients-page,.feed-page,.stats-page,.more-page,.employee-page)) .ora-sidebar-user p { color:var(--ora-ui-text); }
+
+body:has(:is(.sessions-page,.home-page,.clients-page,.feed-page,.stats-page,.more-page,.employee-page)) .ora-sidebar-user p + p { color:var(--ora-ui-muted); }
+
+body:has(:is(.sessions-page,.home-page,.clients-page,.feed-page,.stats-page,.more-page,.employee-page)) .ora-sidebar > button { background:var(--ora-ui-raised); color:var(--ora-ui-gold); border-color:var(--ora-ui-border-strong); box-shadow:0 2px 8px #0001; }
+
+@media(max-width:767px) {
+ body:has(:is(.sessions-page,.home-page,.clients-page,.feed-page,.stats-page,.more-page,.employee-page)) .ora-sidebar nav a { font-size:9px; }
+}
+
+
+/* Use the available workspace, with the 30px desktop gutters from Figma. */
+body:has(:is(.sessions-page,.home-page,.clients-page,.feed-page,.stats-page,.more-page,.employee-page)) .ora-sidebar + main > div { padding:30px 30px 36px; }
+
+body:has(:is(.sessions-page,.home-page,.clients-page,.feed-page,.stats-page,.more-page,.employee-page)) .ora-sidebar { background:linear-gradient(155deg,#ffffff06,transparent),var(--ora-ui-glass); backdrop-filter:blur(30px) saturate(150%); -webkit-backdrop-filter:blur(30px) saturate(150%); }
+
+.ora-sidebar-theme { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:auto; padding:18px 16px; border-top:1px solid var(--ora-ui-border); }
+
+.ora-sidebar-theme + .ora-sidebar-user { margin-top:0; }
+
+.ora-sidebar-theme-label { color:var(--ora-ui-muted); font-size:13px; }
+
+.ora-theme-switch { position:relative; flex-shrink:0; width:64px; height:32px; padding:0; cursor:pointer; border:1px solid var(--ora-ui-border-strong); border-radius:30px; background:var(--ora-ui-gold-soft); transition:border-color .2s,background-color .2s; }
+
+.ora-theme-switch:hover { border-color:var(--ora-ui-gold); }
+
+.ora-theme-switch:focus-visible { outline:2px solid var(--ora-ui-gold); outline-offset:4px; }
+
+.ora-theme-thumb { position:absolute; top:3px; left:3px; width:24px; height:24px; border-radius:50%; background:linear-gradient(135deg,#f0c771,#dda744); box-shadow:0 2px 7px #a76f242a; transition:transform .22s cubic-bezier(.2,.7,.2,1); }
+
+.ora-theme-switch[aria-checked="true"] .ora-theme-thumb { transform:translateX(32px); }
+
+.ora-theme-switch svg { position:absolute; top:8px; z-index:1; color:var(--ora-ui-muted); }
+
+.ora-theme-sun { left:8px; }
+.ora-theme-moon { right:8px; }
+
+.ora-theme-switch[aria-checked="false"] .ora-theme-sun,.ora-theme-switch[aria-checked="true"] .ora-theme-moon { color:#35260e; }
+
+.ora-sidebar[data-collapsed="true"] .ora-sidebar-theme { padding-inline:8px; justify-content:center; }
+
+@media(max-width:767px) {
+ body:has(:is(.sessions-page,.home-page,.clients-page,.feed-page,.stats-page,.more-page,.employee-page)) .ora-sidebar + main > div { padding:22px 16px 28px; }
+
+ body:has(:is(.sessions-page,.home-page,.clients-page,.feed-page,.stats-page,.more-page,.employee-page)) .ora-sidebar { height:calc(70px + env(safe-area-inset-bottom))!important; background:rgba(18,15,11,.88); }
+
+ body:has(:is(.sessions-page,.home-page,.clients-page,.feed-page,.stats-page,.more-page,.employee-page)) .ora-sidebar + main { padding-bottom:calc(78px + env(safe-area-inset-bottom)); }
+
+ body:has([data-ora-workspace-theme="light"]) .ora-sidebar { background:rgba(255,255,255,.96); }
+
+ .ora-sidebar-theme { display:none; }
+
+}
+
+
+/* The initial loader covers navigation too; keep hidden controls out of keyboard focus. */
+body:has(:is(.sessions-page,.home-page,.clients-page,.feed-page,.stats-page,.more-page,.employee-page) .ora-page-loader) .ora-sidebar { visibility:hidden; }
+
+.ora-header-title-row { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+.ora-mobile-header-controls { display:none; }
+@media(max-width:767px) {
+ body:has(:is(.home-page,.sessions-page,.clients-page,.feed-page,.stats-page,.more-page,.employee-page)) .ora-dashboard-header { display:flex; flex-direction:column; flex-wrap:nowrap; align-items:stretch; gap:18px; }
+ body:has(:is(.home-page,.sessions-page,.clients-page,.feed-page,.stats-page,.more-page,.employee-page)) .ora-dashboard-header > .ora-header-copy { flex:none; width:100%; }
+ body:has(:is(.home-page,.sessions-page,.clients-page,.feed-page,.stats-page,.more-page,.employee-page)) .ora-dashboard-header .ora-header-title-row h1 { flex:1; min-width:0; margin:0; font-size:clamp(23px,6.3vw,29px); line-height:1.2; }
+ .ora-mobile-header-controls { display:flex; align-items:center; flex-shrink:0; gap:8px; padding-top:1px; }
+ .ora-employee-avatar { display:grid; place-items:center; width:36px; height:36px; border-radius:50%; border:1px solid var(--ora-ui-border-strong); background:var(--ora-ui-gold-soft); color:var(--ora-ui-gold); font-size:11px; font-weight:600; }
+ .ora-mobile-header-controls .ora-theme-switch { width:56px; height:36px; }
+ .ora-mobile-header-controls .ora-theme-thumb { top:4px; left:4px; width:26px; height:26px; }
+ .ora-mobile-header-controls .ora-theme-switch[aria-checked="true"] .ora-theme-thumb { transform:translateX(20px); }
+ .ora-mobile-header-controls .ora-theme-switch svg { top:10px; width:14px; height:14px; }
+ .ora-mobile-header-controls .ora-theme-sun { left:10px; }
+ .ora-mobile-header-controls .ora-theme-moon { right:10px; }
+ body:has(:is(.home-page,.sessions-page,.clients-page,.feed-page,.stats-page,.more-page,.employee-page)) .ora-dashboard-header .ora-header-copy > p { margin-top:10px; font-size:12px; line-height:1.65; }
+ body:has(:is(.home-page,.sessions-page,.clients-page,.feed-page,.stats-page,.more-page,.employee-page)) .ora-dashboard-header .ora-header-clock { display:flex; align-items:center; justify-content:space-between; flex:none; width:100%; min-width:0; padding:10px 0 0; border-top:1px solid var(--ora-ui-border); text-align:left; gap:12px; }
+ body:has(:is(.home-page,.sessions-page,.clients-page,.feed-page,.stats-page,.more-page,.employee-page)) .ora-dashboard-header .ora-header-clock > p { min-height:0; margin:0; font-size:12px; line-height:1.4; color:var(--ora-ui-muted); }
+ body:has(:is(.home-page,.sessions-page,.clients-page,.feed-page,.stats-page,.more-page,.employee-page)) .ora-dashboard-header .ora-header-clock > p:last-child { font-size:18px; color:var(--ora-ui-text); font-variant-numeric:tabular-nums; }
+}
+
+/* Shared form and drawer styling for the redesigned workspaces. */
+:is(.sessions-page,.clients-page,.feed-page,.stats-page,.more-page,.employee-page) .ora-modal { color:var(--ora-ui-text); border-color:var(--ora-ui-border-strong); background:var(--ora-ui-modal-glass); box-shadow:0 25px 100px #0005; }
+:is(.sessions-page,.clients-page,.feed-page,.stats-page,.more-page,.employee-page) .ora-modal-close,:is(.sessions-page,.clients-page,.feed-page,.stats-page,.more-page,.employee-page) .ora-modal-mark { color:var(--ora-ui-gold); }
+:is(.sessions-page,.clients-page,.feed-page,.stats-page,.more-page,.employee-page) .ora-modal-mark { background:var(--ora-ui-gold-soft); box-shadow:none; }
+:is(.sessions-page,.clients-page,.feed-page,.stats-page,.more-page,.employee-page) .ora-modal :is(input:not([type="file"]):not([type="checkbox"]):not([type="radio"]),select,textarea) { color:var(--ora-ui-text); background-color:var(--ora-ui-input); border-color:var(--ora-ui-border-strong); box-shadow:none; border-radius:10px; }
+:is(.sessions-page,.clients-page,.feed-page,.stats-page,.more-page,.employee-page) .ora-modal input:not([type="file"]):not([type="checkbox"]):not([type="radio"])[placeholder*="Caută"] { padding-left:40px; }
+:is(.sessions-page,.clients-page,.feed-page,.stats-page,.more-page,.employee-page) .ora-modal input::placeholder,:is(.sessions-page,.clients-page,.feed-page,.stats-page,.more-page,.employee-page) .ora-modal textarea::placeholder { color:var(--ora-ui-muted); }
+:is(.sessions-page,.clients-page,.feed-page,.stats-page,.more-page,.employee-page) .ora-modal select option { background:var(--ora-ui-panel); color:var(--ora-ui-text); }
+:is(.sessions-page,.clients-page,.feed-page,.stats-page,.more-page,.employee-page) .ora-modal label { color:var(--ora-ui-muted); font-size:12px; }
+[data-ora-workspace-theme="light"] :is(.sessions-page,.clients-page,.feed-page,.stats-page,.more-page,.employee-page) .ora-modal [class*="text-white"] { color:var(--ora-ui-text); }
+[data-ora-workspace-theme="light"] :is(.sessions-page,.clients-page,.feed-page,.stats-page,.more-page,.employee-page) .ora-modal [class*="text-white/"] { color:var(--ora-ui-muted); }
+[data-ora-workspace-theme="light"] :is(.sessions-page,.clients-page,.feed-page,.stats-page,.more-page,.employee-page) .ora-modal [class*="border-white"] { border-color:var(--ora-ui-border-strong); }
+[data-ora-workspace-theme="light"] :is(.sessions-page,.clients-page,.feed-page,.stats-page,.more-page,.employee-page) .ora-modal [class*="bg-black"],[data-ora-workspace-theme="light"] :is(.sessions-page,.clients-page,.feed-page,.stats-page,.more-page,.employee-page) .ora-modal [class*="bg-[#151515]"] { background:var(--ora-ui-raised); }
+[data-ora-workspace-theme="light"] :is(.sessions-page,.clients-page,.feed-page,.stats-page,.more-page,.employee-page) .ora-modal [class*="bg-white/15"] { background:#c5c1b6; }
+[data-ora-workspace-theme="light"] :is(.sessions-page,.clients-page,.feed-page,.stats-page,.more-page,.employee-page) .ora-modal .text-red-200 { color:#a03c2b; }
+[data-ora-workspace-theme="light"] :is(.sessions-page,.clients-page,.feed-page,.stats-page,.more-page,.employee-page) .ora-modal [class*="text-[#e7a52d]"] { color:var(--ora-ui-gold); }
+[data-ora-workspace-theme="light"] :is(.sessions-page,.clients-page,.feed-page,.stats-page,.more-page,.employee-page) .ora-modal select {
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23706550' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+
+:is(.sessions-page,.clients-page,.feed-page,.stats-page,.more-page,.employee-page) .ora-modal :is(input:not([type="file"]):not([type="checkbox"]):not([type="radio"]),select,textarea):focus { border-color:var(--ora-ui-gold); box-shadow:0 0 0 3px #d9a44112; }
+
+.employee-avatar { position:relative; display:inline-grid; place-items:center; flex-shrink:0; overflow:hidden; border:1px solid var(--ora-ui-border-strong,#d9a44155); border-radius:50%; background:var(--ora-ui-gold-soft,#d9a44114); color:var(--ora-ui-gold,#efb349); font-size:inherit; font-weight:600; }
+.ora-employee-avatar .employee-avatar { border:0; border-radius:inherit; }
+
+
+/* A calm daylight surface: decorative light belongs to night mode. */
+[data-ora-workspace-theme="light"] :is(.sessions-page,.home-page,.clients-page,.feed-page,.stats-page,.more-page,.employee-page) [data-ambient-motion] > div:first-child {
+ background:var(--ora-ui-page)!important;
+}
+[data-ora-workspace-theme="light"] :is(.sessions-page,.home-page,.clients-page,.feed-page,.stats-page,.more-page,.employee-page) [data-ambient-motion] > :not(:first-child),
+[data-ora-workspace-theme="light"] :is(.sessions-page,.home-page,.clients-page,.feed-page,.stats-page,.more-page,.employee-page) .ora-border-trace {
+ display:none;
+}
+[data-ora-workspace-theme="light"] :is(.sessions-page,.home-page,.clients-page,.feed-page,.stats-page,.more-page,.employee-page) :is([class*="card"],[class*="panel"],button,a):not(:focus-visible) {
+ box-shadow:none!important;
+}
+[data-ora-workspace-theme="light"] .sessions-page .session-movie-card { background:var(--ora-ui-glass); }
+body:has([data-ora-workspace-theme="light"]) :is(.ora-sidebar img,.more-brand img) { filter:none!important; }
+body:has([data-ora-workspace-theme="light"]) .ora-dashboard-header .ora-header-clock > p:first-child { color:var(--ora-ui-muted); }
+body:has([data-ora-workspace-theme="light"]) .ora-dashboard-header .ora-header-clock > p:last-child { color:var(--ora-ui-text); }
+
+body:has([data-ora-workspace-theme="light"]) .ora-page-loader { background:var(--ora-ui-page)!important; }
+body:has([data-ora-workspace-theme="light"]) :is(.employee-avatar,.client-avatar,.client-active-stat,.ora-session-timer) { box-shadow:none!important; }
+body:has([data-ora-workspace-theme="light"]) .ora-session-timer { background:var(--ora-ui-panel); }
+body:has([data-ora-workspace-theme="light"]) .ora-session-timer circle { filter:none; }
+
+/* ORA's original gold gradient, without the previous brown daylight substitute. */
+body:has([data-ora-workspace-theme="light"]) .ora-dashboard-header h1 span {
+ background:linear-gradient(135deg,#d9a441 0%,#ffa600 100%);
+ background-clip:text;
+ -webkit-background-clip:text;
+ color:transparent;
+ -webkit-text-fill-color:transparent;
+}
+body:has([data-ora-workspace-theme="light"]) .ora-theme-thumb { background:linear-gradient(135deg,#d9a441,#ffa600); box-shadow:none; }
+body:has([data-ora-workspace-theme="light"]) .ora-sidebar { background:#ffffff; }

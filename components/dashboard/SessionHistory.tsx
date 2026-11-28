@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useRef } from "react";
 import { ChevronLeft, ChevronRight, Monitor, RotateCcw } from "lucide-react";
-import gsap from "gsap";
 import { formatDuration, formatOraDate, formatOraTime } from "@/lib/dashboard/format";
 import type { DashboardHistoryItem, DeviceType, HistoryCounts, HistoryFilter } from "@/lib/dashboard/types";
 import { cn } from "@/lib/utils";
+import { oraGlassStyle } from "@/lib/theme";
 import { usePremiumTilt } from "@/hooks/usePremiumTilt";
+import { BorderTrace } from "@/components/ui/BorderTrace";
 
 const filterLabels: Record<"all" | DeviceType, string> = {
   all: "Toate",
@@ -51,9 +51,7 @@ export function SessionHistory({
   onNextPage,
   onRetry,
 }: SessionHistoryProps) {
-  const containerRef = usePremiumTilt<HTMLElement>(variant === "compact");
-  const rowsRef = useRef<HTMLDivElement>(null);
-  const animatedRowsRef = useRef(new Set<string>());
+  const tiltRef = usePremiumTilt<HTMLElement>(variant === "compact");
   const visibleTypes: DeviceType[] = ["pc", "ps5"];
   for (const type of ["xbox", "cinema"] as const) {
     if (availableTypes.has(type) || (counts?.[type] ?? 0) > 0) visibleTypes.push(type);
@@ -61,32 +59,13 @@ export function SessionHistory({
   const filters: HistoryFilter[] = [null, ...visibleTypes];
   const visibleItems = items;
 
-  useEffect(() => {
-    const root = rowsRef.current;
-    if (!root || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const newRows = Array.from(root.querySelectorAll<HTMLElement>("[data-history-row]"))
-      .filter((row) => !animatedRowsRef.current.has(row.dataset.historyRow ?? ""));
-    if (newRows.length === 0) return;
-
-    newRows.forEach((row) => animatedRowsRef.current.add(row.dataset.historyRow ?? ""));
-    const tween = gsap.fromTo(newRows, { autoAlpha: 0, y: 9 }, {
-      autoAlpha: 1,
-      y: 0,
-      duration: 0.46,
-      stagger: 0.045,
-      ease: "power3.out",
-      clearProps: "opacity,visibility,transform",
-    });
-    return () => {
-      tween.kill();
-    };
-  }, [items, variant]);
-
   return (
-    <section ref={containerRef} className={cn(
-      variant === "compact" && "ora-glass-panel ora-tilt-card w-full max-w-[520px] rounded-[20px] border border-[#d9a441]/25 bg-[linear-gradient(135deg,rgba(46,40,33,.68),rgba(17,18,20,.74)_68%)] p-5 shadow-[0_18px_50px_rgba(0,0,0,.24)]",
-      variant === "full" && "w-full",
+    <div className="min-w-0" data-motion="card" data-motion-key={`history-${variant}`}>
+    <section ref={tiltRef} style={oraGlassStyle} aria-busy={loading} className={cn("home-history home-panel", variant === "compact" && "ora-tilt-card",
+      variant === "compact" && "min-w-0 w-full rounded-[20px] border border-[#d9a441]/25 bg-[linear-gradient(135deg,rgba(46,40,33,.68),rgba(17,18,20,.74)_68%)] p-5 shadow-[0_18px_50px_rgba(0,0,0,.24)]",
+      variant === "full" && "w-full p-5",
     )}>
+      <BorderTrace />
       {variant === "compact" ? (
         <h2 className="text-xl font-bold text-white">Istoric <span className="text-[#e7a52d]">Sesiuni</span></h2>
       ) : null}
@@ -114,6 +93,7 @@ export function SessionHistory({
         })}
       </div>
 
+      <p role="status" className="sr-only">{loading ? "Se actualizează istoricul…" : ""}</p>
       {error ? (
         <div className="grid min-h-36 place-items-center rounded-xl border border-red-400/15 bg-red-950/10 text-center">
           <div>
@@ -121,16 +101,10 @@ export function SessionHistory({
             <button type="button" onClick={onRetry} className="mt-3 inline-flex cursor-pointer items-center gap-2 text-sm text-[#e7a52d]"><RotateCcw className="size-4" /> Încearcă din nou</button>
           </div>
         </div>
-      ) : loading ? (
-        <div className="space-y-2">
-          {Array.from({ length: 4 }).map((_, index) => (
-            <div key={index} className="h-[62px] animate-pulse rounded-xl border border-[#d9a441]/12 bg-white/[.04]" />
-          ))}
-        </div>
       ) : visibleItems.length === 0 ? (
         <div className="grid min-h-36 place-items-center rounded-xl border border-[#d9a441]/15 bg-black/10 text-sm text-white/45">Nu există încă istoric de sesiuni.</div>
       ) : (
-        <div ref={rowsRef} className="space-y-2">
+        <div className="space-y-2">
           {visibleItems.map((item) => (
             <HistoryRow key={item.session_id} item={item} />
           ))}
@@ -145,14 +119,14 @@ export function SessionHistory({
         </nav>
       ) : null}
     </section>
+    </div>
   );
 }
 
 function HistoryRow({ item }: { item: DashboardHistoryItem }) {
-  const rowRef = usePremiumTilt<HTMLElement>();
   const points = item.earned_points > 0 ? `+${item.earned_points} P` : `${item.earned_points} P`;
   return (
-    <article ref={rowRef} data-history-row={item.session_id} className="ora-glass-panel ora-tilt-card flex h-[62px] items-center gap-3 rounded-xl border border-[#d9a441]/22 bg-[linear-gradient(90deg,rgba(255,255,255,.06),rgba(16,17,19,.62))] px-3.5 shadow-[0_9px_24px_rgba(0,0,0,.12)]">
+    <article style={oraGlassStyle} data-history-row={item.session_id} className="home-history-row flex min-h-[72px] items-center gap-3 rounded-xl border border-[#d9a441]/22 bg-[linear-gradient(90deg,rgba(255,255,255,.06),rgba(16,17,19,.62))] px-3.5 shadow-[0_9px_24px_rgba(0,0,0,.12)]">
       <div className="grid size-9 shrink-0 place-items-center rounded-lg bg-white/[.075] text-white/75"><Monitor className="size-4" /></div>
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-semibold text-white/88">{item.device_name}</p>

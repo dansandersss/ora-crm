@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import type { SessionCustomer, SessionRecord, SessionStation } from "@/lib/sessions/types";
 
@@ -9,31 +9,50 @@ export function useSessionsManagement() {
   const [records, setRecords] = useState<SessionRecord[]>([]);
   const [stations, setStations] = useState<SessionStation[]>([]);
   const [loading, setLoading] = useState(true);
+  const [hasLoaded, setHasLoaded] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const sequence = useRef(0);
+  const inFlight = useRef(0);
   const refetch = useCallback(async () => {
+    const request = ++sequence.current;
+    inFlight.current += 1;
     setLoading(true);
+    setError(null);
     try {
       const [recordsResult, stationsResult] = await Promise.all([
-        supabase.rpc("get_crm_sessions", { p_kind: null }),
+        supabase.rpc("get_crm_sessions_v2", { p_kind: null }),
         supabase.rpc("get_crm_session_stations"),
       ]);
       if (recordsResult.error) throw recordsResult.error;
       if (stationsResult.error) throw stationsResult.error;
+      if (request !== sequence.current) return;
       setRecords((recordsResult.data ?? []) as SessionRecord[]);
       setStations((stationsResult.data ?? []) as SessionStation[]);
+      setHasLoaded(true);
       setError(null);
     } catch (reason) {
       console.error("Sessions data could not be loaded", reason);
+      if (request !== sequence.current) return;
       setError("Sesiunile nu au putut fi încărcate.");
     } finally {
-      setLoading(false);
+      inFlight.current -= 1;
+      if (request === sequence.current) setLoading(false);
     }
   }, [supabase]);
 
   useEffect(() => {
     const timeout = window.setTimeout(() => void refetch(), 0);
-    return () => window.clearTimeout(timeout);
+    return () => { window.clearTimeout(timeout); sequence.current += 1; };
+  }, [refetch]);
+
+  useEffect(() => {
+    const update = () => { if (document.visibilityState === "visible" && inFlight.current === 0) void refetch(); };
+    const interval = window.setInterval(update, 30_000);
+    window.addEventListener("focus", update);
+    window.addEventListener("ora:activity", update);
+    document.addEventListener("visibilitychange", update);
+    return () => { window.clearInterval(interval); window.removeEventListener("focus", update); window.removeEventListener("ora:activity", update); document.removeEventListener("visibilitychange", update); };
   }, [refetch]);
 
   const searchCustomers = useCallback(async (search: string) => {
@@ -97,5 +116,5 @@ export function useSessionsManagement() {
     await refetch();
   }, [refetch, supabase]);
 
-  return { records, stations, loading, error, refetch, searchCustomers, createGamingSession, recordGamingSession, createMovieNight, finishGamingSession };
+  return { records, stations, loading, hasLoaded, initialLoading: loading && !hasLoaded, refreshing: loading && hasLoaded, error, refetch, searchCustomers, createGamingSession, recordGamingSession, createMovieNight, finishGamingSession };
 }

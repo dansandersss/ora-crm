@@ -1,0 +1,124 @@
+.clients-page { position:relative; min-height:100%; color:var(--ora-ui-text); }
+.clients-workspace { position:relative; z-index:1; width:100%; }
+.clients-heading h1 { font-size:36px; font-weight:650; letter-spacing:-.045em; color:var(--ora-ui-text); }
+.clients-heading h1 span { color:var(--ora-ui-gold); }
+.clients-heading .ora-header-copy > p,.clients-heading .ora-header-clock p { color:var(--ora-ui-muted); font-size:14px; }
+.clients-heading .ora-header-clock p:last-child { font-size:32px; color:var(--ora-ui-text); }
+.clients-toolbar { display:flex; align-items:center; justify-content:space-between; gap:18px; margin-top:30px; }
+.clients-search { display:flex; align-items:center; gap:12px; width:100%; max-width:580px; min-height:46px; padding:0 14px; border:1px solid var(--ora-ui-border-strong); border-radius:12px; background:var(--ora-ui-glass); color:var(--ora-ui-gold); transition:border-color .2s,box-shadow .2s; }
+.clients-search:focus-within { border-color:var(--ora-ui-gold); box-shadow:0 0 20px #d9a44115; }
+.clients-search > svg { flex-shrink:0; }
+.clients-search input { min-width:0; flex:1; width:100%; height:44px; color:var(--ora-ui-text); background:transparent; font-size:14px; outline:none; }
+.clients-search input::placeholder { color:var(--ora-ui-muted); }
+.clients-search button { display:grid; place-items:center; flex-shrink:0; width:30px; height:36px; color:var(--ora-ui-muted); cursor:pointer; }
+.clients-toolbar-actions { display:flex; align-items:center; gap:10px; flex-shrink:0; }
+.clients-primary,.clients-refresh { display:inline-flex; align-items:center; justify-content:center; gap:9px; min-height:46px; border-radius:10px; cursor:pointer; font-size:14px; font-weight:600; transition:filter .2s,box-shadow .2s,border-color .2s; }
+.clients-primary { padding:0 22px; border:1px solid #ffa600; background:linear-gradient(135deg,var(--ora-gold,#d9a441),var(--ora-warm,#e29e3e)); color:#251b0b; }
+.clients-primary:hover { filter:brightness(1.06); box-shadow:0 0 22px #d9a44130; }
+.clients-refresh { width:46px; padding:0; border:1px solid var(--ora-ui-border-strong); background:var(--ora-ui-glass); color:var(--ora-ui-muted); }
+.clients-refresh:hover { color:var(--ora-ui-gold); border-color:var(--ora-ui-gold); }
+.clients-refresh:disabled { cursor:wait; opacity:.55; }
+.clients-filters { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-top:20px; }
+.clients-filters nav { display:flex; gap:4px; padding:4px; border:1px solid var(--ora-ui-border); border-radius:11px; background:var(--ora-ui-glass); }
+.clients-filters nav button { height:38px; padding:0 14px; gap:8px; border:1px solid transparent; border-radius:7px; color:var(--ora-ui-muted); background:transparent; font-size:13px; box-shadow:none; transition:color .2s,background-color .2s,border-color .2s; }
+.clients-filters nav button:hover { color:var(--ora-ui-gold); border-color:#d9a44145; background:var(--ora-ui-gold-soft); }
+.clients-filters nav button[aria-pressed="true"] { color:var(--ora-ui-gold); border-color:var(--ora-ui-border-strong); background:var(--ora-ui-gold-soft); }
+.clients-filters nav button span { min-width:18px; padding:2px 5px; color:var(--ora-ui-muted); background:var(--ora-ui-raised); font-size:10px; }
+.clients-filters nav button[aria-pressed="true"] span { color:var(--ora-ui-gold); background:#caa14f22; }
+.clients-result-count { color:var(--ora-ui-muted); font-size:12px; white-space:nowrap; }
+.clients-results { margin-top:24px; }
+.clients-list { display:grid; gap:14px; }
+.clients-row { display:grid; position:relative; grid-template-columns:minmax(180px,1fr) minmax(140px,.65fr) 76px 90px 160px 18px; align-items:center; gap:20px; width:100%; min-height:100px; padding:20px 24px; overflow:hidden; border:1px solid var(--ora-ui-border-strong); border-radius:18px; color:var(--ora-ui-text); background:var(--ora-ui-glass); box-shadow:var(--ora-ui-shadow),inset 0 1px 0 #fff1; text-align:left; cursor:pointer; transition:border-color .35s,box-shadow .35s; }
+.clients-row:hover { border-color:#d9a44166; box-shadow:0 0 24px #d9a44114,inset 0 1px 0 #f3c76b18; }
+.clients-identity { display:flex; align-items:center; gap:14px; min-width:0; }
+.clients-identity-copy { display:block; min-width:0; }
+.clients-identity-copy strong { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:16px; font-weight:600; letter-spacing:-.015em; }
+.clients-identity-copy > span { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-top:5px; color:var(--ora-ui-muted); font-size:12px; }
+.clients-page .client-avatar { border-color:#c3984c55; border-radius:50%; color:var(--ora-ui-gold); background:var(--ora-ui-gold-soft); font-weight:600; }
+.clients-page .client-status-badge { display:inline-flex; align-items:center; gap:5px; padding:5px 9px; border:1px solid #c3984c38; border-radius:6px; color:var(--ora-ui-gold); background:var(--ora-ui-gold-soft); font-size:11px; font-weight:500; white-space:nowrap; }
+.clients-page .client-status-badge::before { content:""; width:4px; height:4px; border-radius:50%; background:currentColor; }
+.clients-page .client-status-badge[data-status="blocked"] { border-color:#b05f5340; color:#e29b8d; background:#a8442b10; }
+[data-ora-workspace-theme="light"] .clients-page .client-status-badge[data-status="blocked"] { color:#9b3c2c; }
+.clients-field-label { display:block; margin-bottom:5px; color:var(--ora-ui-muted); font-size:10px; }
+.clients-points strong { color:var(--ora-ui-gold); font-size:19px; font-weight:600; font-variant-numeric:tabular-nums; }
+.clients-points small { font-size:12px; font-weight:500; }
+.clients-last-visit > span:last-child { font-size:12px; color:var(--ora-ui-text); }
+.clients-row-chevron { color:var(--ora-ui-muted); transition:color .25s; }
+.clients-row:hover .clients-row-chevron { color:var(--ora-ui-gold); }
+.clients-notice { margin-top:18px; padding:12px 16px; border:1px solid var(--ora-ui-border-strong); border-radius:10px; color:var(--ora-ui-gold); background:var(--ora-ui-gold-soft); font-size:13px; }
+.clients-pagination { display:flex; align-items:center; justify-content:space-between; margin-top:18px; padding:12px 16px; border:1px solid var(--ora-ui-border); border-radius:12px; background:var(--ora-ui-glass); }
+.clients-pagination p { font-size:12px; color:var(--ora-ui-muted); }
+.clients-pagination > div { display:flex; gap:8px; }
+.clients-pagination button { display:grid; place-items:center; width:36px; height:36px; border:1px solid var(--ora-ui-border-strong); border-radius:8px; color:var(--ora-ui-gold); cursor:pointer; }
+.clients-pagination button:disabled { opacity:.35; cursor:not-allowed; }
+.clients-empty { display:grid; justify-items:center; align-content:center; gap:16px; min-height:240px; padding:28px; border:1px solid var(--ora-ui-border); border-radius:18px; background:var(--ora-ui-glass); color:var(--ora-ui-muted); text-align:center; font-size:14px; }
+.clients-empty > span,.clients-empty button { color:var(--ora-ui-gold); }
+.clients-empty button { min-height:44px; cursor:pointer; font-weight:500; }
+.clients-page button:focus-visible,.clients-page a:focus-visible { outline:2px solid var(--ora-ui-gold); outline-offset:4px; }
+.clients-page > .pointer-events-none > div:first-child { background:radial-gradient(ellipse at 16% 10%,#d18d2830,transparent 42%),radial-gradient(ellipse at 88% 12%,#be8a2220,transparent 36%),radial-gradient(ellipse at 52% 104%,#d1912820,transparent 42%),var(--ora-ui-page); }
+[data-ora-workspace-theme="light"] .clients-page > .pointer-events-none > div:first-child { background:radial-gradient(ellipse at 16% 10%,#dba74420,transparent 45%),var(--ora-ui-page); }
+[data-ora-workspace-theme="light"] .clients-page .dashboard-dust { opacity:.25; }
+.clients-preview-identity { display:flex; align-items:center; gap:16px; margin-top:4px; }
+.clients-preview-identity > div:last-child { min-width:0; }
+.clients-preview-identity h2 { overflow-wrap:anywhere; color:var(--ora-ui-text); font-size:24px; line-height:1.3; font-weight:600; letter-spacing:-.025em; }
+.clients-preview-identity p { color:var(--ora-ui-muted); font-size:13px; margin:6px 0 10px; }
+.clients-preview-stats { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-top:28px; }
+.clients-preview-stat { min-width:0; padding:18px 16px; border:1px solid var(--ora-ui-border); border-radius:14px; background:var(--ora-ui-glass); }
+.clients-preview-stat:last-child { grid-column:1/-1; }
+.clients-preview-stat p { color:var(--ora-ui-muted); font-size:12px; }
+.clients-preview-stat strong { display:block; margin-top:10px; color:var(--ora-ui-text); font-weight:600; font-size:18px; overflow-wrap:anywhere; }
+.clients-profile-link { display:flex; align-items:center; justify-content:center; gap:8px; min-height:48px; margin-top:28px; padding:12px; border:1px solid #c3984c60; border-radius:10px; background:var(--ora-ui-gold-soft); color:var(--ora-ui-gold); font-size:14px; font-weight:600; transition:background-color .2s; }
+.clients-profile-link:hover { background:#d9a44122; }
+.clients-preview-loading { display:grid; place-items:center; min-height:320px; color:var(--ora-ui-gold); }
+.clients-preview-error { margin-top:40px; color:var(--ora-ui-muted); text-align:center; font-size:14px; }
+.clients-page .ora-modal { background:var(--ora-ui-glass); }
+@media(max-width:1250px) {
+ .clients-row { grid-template-columns:minmax(160px,1fr) minmax(130px,.65fr) 76px 80px 18px; gap:14px; }
+ .clients-last-visit { display:none; }
+}
+@media(max-width:767px) {
+ .clients-toolbar { flex-wrap:wrap; gap:12px; margin-top:24px; }
+ .clients-search { max-width:none; }
+ .clients-toolbar-actions { width:100%; justify-content:flex-end; }
+ .clients-primary { flex:1; }
+ .clients-filters { gap:10px; align-items:flex-start; flex-direction:column; }
+ .clients-filters nav { width:100%; flex-wrap:nowrap; }
+ .clients-filters nav button { flex:1; justify-content:center; padding-inline:8px; font-size:12px; }
+ .clients-result-count { font-size:11px; }
+ .clients-results { margin-top:16px; }
+ .clients-list { gap:12px; }
+ .clients-row { grid-template-columns:minmax(0,1fr) auto 18px; gap:14px 8px; min-height:120px; padding:18px 16px; }
+ .clients-identity { grid-column:1/3; grid-row:1; gap:12px; }
+ .clients-identity-copy strong { font-size:15px; }
+ .clients-row-chevron { grid-column:3; grid-row:1; }
+ .clients-row-status { grid-column:1; grid-row:2; padding-left:56px; }
+ .clients-points { grid-column:2; grid-row:2; text-align:right; white-space:nowrap; }
+ .clients-points .clients-field-label { display:none; }
+ .clients-points strong { font-size:17px; }
+ .clients-preview-stat { padding:16px 12px; }
+}
+@media(prefers-reduced-motion:reduce) { .clients-row:hover,.clients-row:focus-visible { border-color:var(--ora-ui-gold); } }
+.clients-page .ora-modal form button[type="submit"] { color:var(--ora-ui-on-gold); border:1px solid #ffa600; background:linear-gradient(135deg,var(--ora-gold,#d9a441),var(--ora-warm,#e29e3e)); }
+.clients-preview.ora-modal-drawer { max-width:100%; }
+@media(max-width:639px) { .clients-preview.ora-modal-drawer { width:100%; } }
+
+.clients-session { display:flex; flex-direction:column; align-items:flex-start; justify-content:center; min-width:0; gap:6px; }
+.clients-session.is-idle { color:var(--ora-ui-muted); font-size:11px; }
+.clients-session-badge { display:inline-flex; align-items:center; gap:6px; max-width:100%; padding:6px 9px; border:1px solid #d9a44170; border-radius:8px; color:var(--ora-ui-gold); background:#d9a44118; font-size:11px; font-weight:600; line-height:1.3; }
+.clients-session-badge svg { flex-shrink:0; }
+.clients-session-station { display:block; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; padding-left:2px; color:var(--ora-ui-muted); font-size:11px; }
+.clients-session.is-paused .clients-session-badge { border-color:var(--ora-ui-border-strong); background:var(--ora-ui-gold-soft); }
+@media(max-width:767px) {
+ .clients-session { grid-column:1/-1; grid-row:3; flex-direction:row; align-items:center; justify-content:flex-start; gap:10px; padding-left:56px; }
+ .clients-session.is-idle { display:none; }
+ .clients-session-station { min-width:0; padding-left:0; }
+ .clients-session-badge { flex-shrink:0; }
+}
+
+.clients-session-entry { display:flex; flex-direction:column; align-items:flex-start; gap:6px; min-width:0; max-width:100%; }
+.clients-session-badge strong { font-family:inherit; font-size:13px; font-weight:600; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.clients-session-timer-label { font-size:10px; font-weight:500; }
+@media(max-width:767px) {
+ .clients-session { flex-direction:column; align-items:flex-start; }
+ .clients-session-entry { flex-direction:row; align-items:center; flex-wrap:wrap; gap:8px; }
+}

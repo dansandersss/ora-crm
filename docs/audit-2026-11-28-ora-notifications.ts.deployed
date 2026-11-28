@@ -1,0 +1,111 @@
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+};
+
+const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
+
+function bearer(req: Request) {
+  const h = req.headers.get("authorization") ?? "";
+  return h.toLowerCase().startsWith("bearer ") ? h.slice(7).trim() : null;
+}
+
+async function userIdFromRequest(req: Request): Promise<string | null> {
+  const token = bearer(req);
+  if (!token) return null;
+  const { data, error } = await supabase.rpc("get_user_by_session", { p_session_token: token });
+  if (error) return null;
+  const row = Array.isArray(data) ? data[0] : null;
+  return row?.user_id ?? null;
+}
+
+function mapNotification(row: any) {
+  return {
+    id: row.id,
+    type: row.type,
+    title: row.title,
+    body: row.body,
+    data: row.data ?? {},
+    readAt: row.read_at,
+    createdAt: row.created_at,
+    isRead: Boolean(row.read_at),
+  };
+}
+
+Deno.serve(async (req: Request) => {
+  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders });
+
+  const userId = await userIdFromRequest(req);
+  if (!userId) return json({ error: "UNAUTHORIZED" }, 401);
+
+  const url = new URL(req.url);
+  const action = url.searchParams.get("action") ?? "list";
+
+  try {
+    if (action === "list") {
+      if (req.method !== "GET") return json({ error: "METHOD_NOT_ALLOWED" }, 405);
+      const limit = Number(url.searchParams.get("limit") ?? 50);
+      if (!Number.isInteger(limit) || limit<1 || limit>100) return json({error:"INVALID_LIMIT"},400);
+      const { data, error } = await supabase
+        .from("notifications")
+        .select("id, type, title, body, data, read_at, created_at")
+        .eq("user_id", userId)
+        .order("created_at", { ascending: false })
+        .limit(limit);
+      if (error) return json({ error: "NOTIFICATIONS_UNAVAILABLE" }, 503);
+      return json({ notifications: (data ?? []).map(mapNotification) });
+    }
+
+    if (action === "unread-count") {
+      if (req.method !== "GET") return json({ error: "METHOD_NOT_ALLOWED" }, 405);
+      const { count, error } = await supabase
+        .from("notifications")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", userId)
+        .is("read_at", null);
+      if (error) return json({ error: "NOTIFICATIONS_UNAVAILABLE" }, 503);
+      return json({ unreadCount: count ?? 0 });
+    }
+
+    if (action === "mark-read") {
+      if (req.method !== "POST") return json({ error: "METHOD_NOT_ALLOWED" }, 405);
+      const body = await req.json().catch(() => null);
+      const notificationId = typeof body?.notificationId === "string" ? body.notificationId.trim() : "";
+      if (!notificationId) return json({ error: "INVALID_NOTIFICATION_ID" }, 400);
+      const now = new Date().toISOString();
+      const { data, error } = await supabase
+        .from("notifications")
+        .update({ read_at: now })
+        .eq("id", notificationId)
+        .eq("user_id", userId)
+        .select("id, type, title, body, data, read_at, created_at")
+        .maybeSingle();
+      if (error) return json({ error: "NOTIFICATIONS_UNAVAILABLE" }, 503);
+      if (!data) return json({ error: "NOTIFICATION_NOT_FOUND" }, 404);
+      return json({ notification: mapNotification(data) });
+    }
+
+    if (action === "mark-all-read") {
+      if (req.method !== "POST") return json({ error: "METHOD_NOT_ALLOWED" }, 405);
+      const now = new Date().toISOString();
+      const { error } = await supabase
+        .from("notifications")
+        .update({ read_at: now })
+        .eq("user_id", userId)
+        .is("read_at", null);
+      if (error) return json({ error: "NOTIFICATIONS_UNAVAILABLE" }, 503);
+      return json({ success: true, readAt: now });
+    }
+
+    return json({ error: "NOT_FOUND" }, 404);
+  } catch (error) {
+    console.error("ora-notifications unexpected error", error);
+    return json({ error: "INTERNAL_ERROR" }, 500);
+  }
+});

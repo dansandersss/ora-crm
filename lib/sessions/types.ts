@@ -9,6 +9,7 @@ export type SessionRecord = {
   primary_user_id: string | null;
   primary_user_name: string | null;
   primary_user_phone: string | null;
+  primary_user_avatar_url: string | null;
   starts_at: string;
   ends_at: string | null;
   status: "scheduled" | "active" | "paused" | "completed" | "cancelled";

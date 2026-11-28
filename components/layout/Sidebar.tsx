@@ -1,15 +1,19 @@
 "use client";
 
 import { useRef, useSyncExternalStore } from "react";
-import Image from "next/image";
+import { EmployeeAvatar } from "@/components/employees/EmployeeIdentity";
+import { OraLogo } from "@/components/ui/OraLogo";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { StaffRole } from "@/lib/auth/types";
+import { oraGlassStyle, type OraTheme } from "@/lib/theme";
+import { ThemeSwitch } from "@/components/ui/ThemeSwitch";
 import { cn } from "@/lib/utils";
 
+let fallbackCollapsed: boolean | null = null;
 const SIDEBAR_STORAGE_KEY = "ora-sidebar-collapsed";
 const SIDEBAR_STORAGE_EVENT = "ora-sidebar-state-change";
 const EXPANDED_WIDTH = 236;
@@ -39,6 +43,7 @@ const roleLabels: Record<StaffRole, string> = {
 type SidebarProps = {
   firstName: string;
   role: StaffRole;
+  initialTheme?: OraTheme;
 };
 
 function isActiveRoute(pathname: string, href: string) {
@@ -48,16 +53,19 @@ function isActiveRoute(pathname: string, href: string) {
 
 function subscribeToSidebarState(onStoreChange: () => void) {
   window.addEventListener("storage", onStoreChange);
+  window.addEventListener("resize", onStoreChange);
   window.addEventListener(SIDEBAR_STORAGE_EVENT, onStoreChange);
 
   return () => {
     window.removeEventListener("storage", onStoreChange);
+    window.removeEventListener("resize", onStoreChange);
     window.removeEventListener(SIDEBAR_STORAGE_EVENT, onStoreChange);
   };
 }
 
 function getCollapsedSnapshot() {
-  const savedState = window.localStorage.getItem(SIDEBAR_STORAGE_KEY);
+  let savedState: string | null = null;
+  try { savedState = window.localStorage.getItem(SIDEBAR_STORAGE_KEY); } catch { return fallbackCollapsed ?? window.innerWidth < 1024; }
   return savedState === null ? window.innerWidth < 1024 : savedState === "true";
 }
 
@@ -88,8 +96,9 @@ function SidebarIcon({ src }: { src: string }) {
   );
 }
 
-export function Sidebar({ firstName, role }: SidebarProps) {
+export function Sidebar({ firstName, role, initialTheme = "dark" }: SidebarProps) {
   const pathname = usePathname();
+  const showThemeSwitch = pathname === "/sessions" || pathname === "/dashboard" || pathname === "/profile" || pathname === "/content" || pathname === "/statistics" || pathname === "/more" || pathname.startsWith("/clients");
   const sidebarRef = useRef<HTMLElement>(null);
   const animationReadyRef = useRef(false);
   const collapsed = useSyncExternalStore(
@@ -154,17 +163,18 @@ export function Sidebar({ firstName, role }: SidebarProps) {
 
   const toggleSidebar = () => {
     const nextState = !collapsed;
-    window.localStorage.setItem(SIDEBAR_STORAGE_KEY, String(nextState));
+    try { window.localStorage.setItem(SIDEBAR_STORAGE_KEY, String(nextState)); } catch { fallbackCollapsed = nextState; }
     window.dispatchEvent(new Event(SIDEBAR_STORAGE_EVENT));
   };
 
   const displayFirstName = firstName.trim() || "Daniel";
-  const initial = displayFirstName.charAt(0).toLocaleUpperCase("ro-RO");
 
   return (
     <aside
       ref={sidebarRef}
-      className="sticky top-0 z-30 flex h-dvh w-[236px] shrink-0 flex-col overflow-visible border-r border-[#d9a441]/35 bg-[linear-gradient(155deg,#181819,#0a0a0b)] text-white shadow-[18px_0_55px_rgba(0,0,0,.34),inset_-1px_0_0_rgba(255,193,77,.025)]"
+      data-collapsed={collapsed}
+      style={showThemeSwitch ? oraGlassStyle : undefined}
+      className="ora-sidebar sticky top-0 z-30 flex h-dvh w-[236px] shrink-0 flex-col overflow-visible border-r border-[#d9a441]/35 bg-[linear-gradient(155deg,#181819,#0a0a0b)] text-white shadow-[18px_0_55px_rgba(0,0,0,.34),inset_-1px_0_0_rgba(255,193,77,.025)]"
     >
       <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-r-[28px]">
         <div className="absolute -right-20 top-10 size-48 rounded-full bg-[#d9a441]/[.055] blur-3xl" />
@@ -185,17 +195,16 @@ export function Sidebar({ firstName, role }: SidebarProps) {
         )}
       </button>
 
-      <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-tr-[28px]">
-        <div className="relative mx-4 mt-5 h-[82px] shrink-0">
+      <div className="ora-sidebar-content relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-tr-[28px]">
+        <div className="ora-sidebar-brand relative mx-4 mt-5 h-[82px] shrink-0">
           <div
             data-sidebar-logo-full
             className="absolute inset-0 flex origin-center items-center justify-center"
           >
-            <Image
-              src="/assets/main-logo.svg"
+            <OraLogo
+              initialTheme={initialTheme}
               alt="ORA Project"
               width={248}
-              height={137}
               priority
               className="h-auto w-[112px]"
             />
@@ -206,11 +215,10 @@ export function Sidebar({ firstName, role }: SidebarProps) {
             className="invisible absolute inset-0 flex origin-center items-center justify-center opacity-0"
             aria-hidden={!collapsed}
           >
-            <Image
-              src="/assets/short-logo.svg"
+            <OraLogo
+              variant="compact"
               alt=""
-              width={24}
-              height={37}
+              width={32}
               className="h-[44px] w-auto"
             />
           </div>
@@ -256,16 +264,19 @@ export function Sidebar({ firstName, role }: SidebarProps) {
           })}
         </nav>
 
-        <div className="relative mt-auto border-t border-[#d9a441]/20 px-2 py-5">
-          <div className="flex h-[58px] items-center gap-3 overflow-hidden rounded-2xl px-1">
-            <div className="grid size-11 shrink-0 place-items-center rounded-full border border-[#e5a631] bg-[#171717] text-base font-semibold text-[#f6f1e7] shadow-[0_0_22px_rgba(217,164,65,.13)]">
-              {initial}
-            </div>
+        {showThemeSwitch ? <div className="ora-sidebar-theme">
+          <span data-sidebar-label className="ora-sidebar-theme-label">Aspect</span>
+          <ThemeSwitch initialTheme={initialTheme} />
+        </div> : null}
+
+        <div className="ora-sidebar-user relative mt-auto border-t border-[#d9a441]/20 px-2 py-5">
+          <Link href="/profile" aria-label="Profilul meu" className="flex h-[58px] items-center gap-3 overflow-hidden rounded-2xl px-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#efb349]">
+            <EmployeeAvatar name={displayFirstName} size={44} />
             <div data-sidebar-label aria-hidden={collapsed} className="min-w-0 whitespace-nowrap">
               <p className="truncate text-[15px] font-semibold text-white/90">{displayFirstName}</p>
               <p className="mt-0.5 text-xs text-white/45">{roleLabels[role]}</p>
             </div>
-          </div>
+          </Link>
         </div>
       </div>
     </aside>

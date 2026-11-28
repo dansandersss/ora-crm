@@ -50,6 +50,7 @@ export type DashboardActiveSession = {
   user_id: string;
   user_name: string | null;
   user_phone: string | null;
+  user_avatar_url: string | null;
   starts_at: string;
   ends_at: string;
   activated_at: string | null;

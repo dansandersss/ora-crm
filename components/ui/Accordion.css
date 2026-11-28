@@ -1,0 +1,16 @@
+.ora-accordion { font-family:inherit; font-size:13px; font-style:normal; font-weight:400; letter-spacing:-.01em; line-height:1.5; display:grid; gap:8px; margin-top:22px; padding-top:18px; border-top:1px solid var(--ora-ui-border,#d9a44125); }
+.ora-accordion-item { min-width:0; border:1px solid var(--ora-ui-border,#d9a44125); border-radius:12px; background:var(--ora-ui-gold-soft,#d9a44108); transition:border-color .22s,background-color .22s; }
+.ora-accordion-item[data-open="true"] { border-color:var(--ora-ui-border-strong,#d9a44145); }
+.ora-accordion-heading { margin:0; font:inherit; }
+.ora-accordion-trigger { display:flex; align-items:center; gap:10px; width:100%; min-height:50px; padding:12px 13px; border:0; border-radius:11px; background:transparent; color:var(--ora-ui-muted,#bab4a9); font-family:inherit; font-size:13px; font-weight:600; line-height:1.5; letter-spacing:inherit; text-align:left; cursor:pointer; transition:color .22s,background-color .22s; }
+.ora-accordion-trigger:focus-visible { outline:2px solid var(--ora-ui-gold,#d9a441); outline-offset:3px; }
+.ora-accordion-item[data-open="true"] .ora-accordion-trigger { color:var(--ora-ui-text,#f3f0e9); }
+.ora-accordion-icon { display:grid; place-items:center; width:18px; flex-shrink:0; color:var(--ora-ui-gold,#d9a441); }
+.ora-accordion-title { flex:1; min-width:0; }
+.ora-accordion-meta { flex-shrink:0; color:var(--ora-ui-gold,#d9a441); font-size:12px; font-weight:500; font-variant-numeric:normal; }
+.ora-accordion-chevron { flex-shrink:0; color:var(--ora-ui-gold,#d9a441); transition:transform .3s cubic-bezier(.2,.7,.2,1); }
+.ora-accordion-item[data-open="true"] .ora-accordion-chevron { transform:rotate(180deg); }
+.ora-accordion-content { min-width:0; padding:0 13px 14px; color:var(--ora-ui-muted,#bab4a9); font-family:inherit; font-size:13px; font-weight:400; letter-spacing:inherit; line-height:1.5; }
+@media(prefers-reduced-motion:reduce) { .ora-accordion-chevron,.ora-accordion-trigger,.ora-accordion-item { transition:none; } }
+
+.ora-accordion :where(button,h3,p,strong,span,time,li) { font-family:inherit; font-style:normal; }
