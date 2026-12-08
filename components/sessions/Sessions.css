@@ -270,3 +270,63 @@
 }
 
 .session-player > .client-avatar { width:35px; height:35px; border-radius:10px; color:var(--ora-ui-gold); background:var(--ora-ui-gold-soft); }
+
+/* Party uses the same theme tokens and glass surfaces as station cards. */
+.party-empty-hint {display:flex;align-items:center;gap:8px;margin-top:22px;color:var(--ora-ui-muted);font-size:12px;line-height:1.6;}
+.party-section {margin-top:28px;}
+.party-section-heading {display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:14px;}
+.party-section-heading h2 {display:flex;align-items:center;gap:9px;font-size:20px;font-weight:650;letter-spacing:-.025em;color:var(--ora-ui-text);}
+.party-section-heading h2 svg,.party-section-heading>span {color:var(--ora-ui-gold);}
+.party-section-heading p {margin-top:5px;font-size:13px;color:var(--ora-ui-muted);}
+.party-section-heading>span {font-size:12px;white-space:nowrap;}
+.party-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;}
+.party-card {border:1px solid var(--ora-ui-border);border-radius:22px;background:var(--ora-ui-glass);padding:22px;backdrop-filter:blur(26px);}
+.party-card header {display:flex;justify-content:space-between;gap:14px;align-items:center;}
+.party-card h3 {margin-top:6px;font-size:18px;font-weight:600;color:var(--ora-ui-text);}
+.party-count,.session-party-badge {display:flex;align-items:center;gap:7px;color:var(--ora-ui-gold);font-size:12px;}
+.party-code {display:flex;align-items:center;justify-content:space-between;margin:20px 0 8px;padding:12px 14px;background:var(--ora-ui-gold-soft);border:1px solid var(--ora-ui-border);border-radius:12px;font-size:12px;color:var(--ora-ui-muted);gap:12px;}
+.party-code strong {color:var(--ora-ui-gold);letter-spacing:.12em;font-variant-numeric:tabular-nums;}
+.party-player {display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--ora-ui-border);}
+.party-player-info {flex:1;min-width:0;}
+.party-player-info strong {display:flex;align-items:center;gap:7px;font-size:14px;font-weight:600;color:var(--ora-ui-text);}
+.party-player-info strong svg {color:var(--ora-ui-gold);flex-shrink:0;}
+.party-player-info span {display:block;margin-top:4px;color:var(--ora-ui-muted);font-size:12px;}
+.party-player-time {color:var(--ora-ui-gold);font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.party-manage {display:grid;place-items:center;width:34px;height:34px;border:1px solid var(--ora-ui-border);border-radius:10px;color:var(--ora-ui-gold);cursor:pointer;}
+.party-manage:hover {background:var(--ora-ui-gold-soft);}
+.party-card-note {font-size:11px;line-height:1.7;color:var(--ora-ui-muted);margin-top:14px;}
+.session-party-badge {margin-top:12px;}
+@media(max-width:480px) {.party-card {padding:16px;}.party-player {gap:8px;}.party-player-time {font-size:12px;}}
+.manage-session h2 {margin-top:8px;font-size:28px;font-weight:650;color:var(--ora-ui-text);letter-spacing:-.035em;}
+.manage-session-summary {display:flex;gap:12px;align-items:center;margin:20px 0;padding:16px;border:1px solid var(--ora-ui-border);border-radius:15px;background:var(--ora-ui-glass);}
+.manage-session-summary strong {font-size:14px;color:var(--ora-ui-text);}
+.manage-session-summary p,.manage-party p {font-size:12px;color:var(--ora-ui-muted);line-height:1.7;}
+.manage-party {padding:20px;border:1px solid var(--ora-ui-border);border-radius:18px;background:var(--ora-ui-glass);}
+.manage-party h3 {display:flex;gap:9px;align-items:center;margin-bottom:12px;font-size:17px;font-weight:600;color:var(--ora-ui-text);}
+.manage-party h3 svg,.manage-session-notice {color:var(--ora-ui-gold);}
+.manage-party-primary {display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 16px;margin-top:14px;border-radius:11px;border:1px solid var(--ora-ui-border-strong);background:var(--ora-ui-gold-soft);color:var(--ora-ui-gold);font-size:13px;font-weight:600;cursor:pointer;}
+.manage-party button:disabled,.manage-session-finish button:disabled {opacity:.45;cursor:not-allowed;}
+.manage-party .party-code {margin-top:0;}
+.manage-party .party-code strong {margin-left:auto;user-select:all;}
+.manage-party-link {margin-top:14px;font-size:12px;color:var(--ora-ui-gold);cursor:pointer;text-align:left;margin-right:12px;}
+.manage-party-add {margin-top:20px;}
+.manage-party-add label {font-size:12px;font-weight:600;color:var(--ora-ui-text);}
+.manage-party-add>div {display:flex;gap:8px;align-items:stretch;margin:8px 0;}
+.manage-party-add select {flex:1;min-width:0;padding:10px;font-size:12px;border:1px solid var(--ora-ui-border-strong);border-radius:10px;background:var(--ora-ui-input);color:var(--ora-ui-text);}
+.manage-party-add .manage-party-primary {margin:0;}
+.manage-party-confirm {margin-top:18px;padding-top:14px;border-top:1px solid var(--ora-ui-border);}
+.manage-session-notice,.manage-session-failure {font-size:12px;line-height:1.7;margin-top:14px;}
+.manage-session-failure {color:#E08C7D;}
+.manage-session-finish {margin-top:24px;padding-top:18px;border-top:1px solid var(--ora-ui-border);}
+.manage-session-finish p {font-size:11px;color:var(--ora-ui-muted);line-height:1.7;}
+.manage-session-finish>div {display:flex;justify-content:flex-end;gap:10px;margin-top:14px;flex-wrap:wrap;}
+.manage-session-finish button {padding:11px 14px;border-radius:10px;border:1px solid var(--ora-ui-border-strong);font-size:12px;font-weight:600;color:var(--ora-ui-text);cursor:pointer;}
+.manage-session-finish button:last-child {background:var(--ora-ui-gold-soft);color:var(--ora-ui-gold);}
+.prepaid-party-form {border-top:1px solid var(--ora-ui-border);padding-top:18px;}
+.prepaid-party-form h4 {font-size:14px;font-weight:600;color:var(--ora-ui-text);}
+.prepaid-party-form label {display:block;margin:14px 0 6px;}
+.prepaid-party-form input,.prepaid-party-form select {width:100%;}
+.prepaid-party-form>p {margin:8px 0;}
+.prepaid-party-form .manage-party-primary {width:100%;}
+.manage-party-existing {margin-top:18px;font-size:12px;color:var(--ora-ui-muted);}
+.manage-party-existing summary {cursor:pointer;}

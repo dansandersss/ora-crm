@@ -1,17 +1,17 @@
 "use client";
 
 import { PageLoader } from "@/components/ui/PageLoader";
-import { Modal } from "@/components/ui/Modal";
+import { ManageSessionDialog } from "./ManageSessionDialog";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { CalendarDays, CircleDot, Monitor, Plus, RotateCcw } from "lucide-react";
 import { getThemeSnapshot, oraGlassStyle, subscribeToTheme } from "@/lib/theme";
 import { DashboardAtmosphere } from "@/components/dashboard/DashboardAtmosphere";
 import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
 import { FilterChips } from "@/components/ui/FilterChips";
-import { formatOraDate, formatOraTime } from "@/lib/dashboard/format";
 import type { SessionFilter, SessionRecord } from "@/lib/sessions/types";
 import { useBlockTransitions } from "@/hooks/useBlockTransitions";
 import { useSessionsManagement } from "@/hooks/useSessionsManagement";
+import { PartySessions } from "./PartySessions";
 import { AddSessionModal } from "./AddSessionModal";
 import { MovieNightCard, StationSessionCard } from "./SessionCard";
 import "./Sessions.css";
@@ -76,9 +76,10 @@ export function SessionsManagement({ initialTheme = "dark", employeeName }: { em
         {notice ? <div role="status" className="sessions-notice">{notice}</div> : null}
         <span className="sr-only" role="status">{sessions.refreshing ? "Se actualizează sesiunile…" : ""}</span>
         {sessions.error ? <div role="alert" className="sessions-fetch-error"><p>{sessions.hasLoaded ? "Actualizarea nu a reușit. Sunt afișate ultimele date încărcate." : sessions.error}</p><button type="button" disabled={sessions.loading} onClick={() => void sessions.refetch()}><RotateCcw className="size-4" /> Încearcă din nou</button></div> : null}
+        {sessions.hasLoaded ? <PartySessions parties={sessions.parties} records={sessions.records} error={sessions.partyError} onManage={setManagedSession} onRefresh={() => void sessions.refetch()} /> : null}
         {sessions.hasLoaded ? (
           <section className="sessions-card-grid" aria-label="Stații și evenimente">
-            {visibleStations.map((station) => <StationSessionCard key={station.device_id} station={station} session={gamingByDevice.get(station.device_id)} onCreate={(selected) => setModal({ mode: "gaming", stationId: selected.device_id, startNow: true })} onManage={setManagedSession} />)}
+            {visibleStations.map((station) => <StationSessionCard key={station.device_id} station={station} session={gamingByDevice.get(station.device_id)} party={sessions.parties.find(party => party.members.some(member => member.session_id === gamingByDevice.get(station.device_id)?.record_id))} onCreate={(selected) => setModal({ mode: "gaming", stationId: selected.device_id, startNow: true })} onManage={setManagedSession} />)}
             {visibleMovies.map((event) => <MovieNightCard key={event.record_id} event={event} onSchedule={() => setModal({ mode: "movie" })} />)}
             {(filter === "all" || filter === "cinema") && visibleMovies.length === 0 ? <MovieNightCard onSchedule={() => setModal({ mode: "movie" })} /> : null}
           </section>
@@ -87,15 +88,7 @@ export function SessionsManagement({ initialTheme = "dark", employeeName }: { em
       </div>}
 
       {modal ? <AddSessionModal key={modal ? `${modal.mode}-${modal.stationId ?? "none"}-${modal.startNow ? "now" : "record"}` : "closed"} open={modal !== null} initialMode={modal?.mode ?? "gaming"} initialStartNow={modal?.startNow ?? false} preselectedStationId={modal?.stationId} stations={sessions.stations} searchCustomers={sessions.searchCustomers} onClose={() => setModal(null)} onStartGaming={sessions.createGamingSession} onRecordGaming={sessions.recordGamingSession} onCreateMovie={sessions.createMovieNight} onSaved={saveNotice} /> : null}
-      <ManageSessionDialog key={managedSession?.record_id ?? "manage-closed"} session={managedSession} onClose={() => setManagedSession(null)} onFinish={async (cancel) => { if (!managedSession) return; await sessions.finishGamingSession(managedSession.record_id, cancel); saveNotice(cancel ? "Sesiunea a fost anulată." : "Sesiunea a fost încheiată."); setManagedSession(null); }} />
+      <ManageSessionDialog key={managedSession?.record_id ?? "manage-closed"} session={sessions.records.find(record => record.record_id === managedSession?.record_id) ?? managedSession} party={sessions.parties.find(party => party.members.some(member => member.session_id === managedSession?.record_id))} records={sessions.records} parties={sessions.parties} searchPrepaidCustomers={sessions.searchPrepaidPartyCustomers} onAddPrepaid={sessions.addPrepaidPartyMember} partyError={sessions.partyError} onRefresh={sessions.refetch} onPartyAction={async (input) => { if (managedSession) await sessions.manageParty(managedSession.record_id, input); }} onClose={() => setManagedSession(null)} onFinish={async (cancel) => { if (!managedSession) return; await sessions.finishGamingSession(managedSession.record_id, cancel); saveNotice(cancel ? "Sesiunea a fost anulată." : "Sesiunea a fost încheiată."); setManagedSession(null); }} />
     </div>
   );
-}
-
-function ManageSessionDialog({ session, onClose, onFinish }: { session: SessionRecord | null; onClose: () => void; onFinish: (cancel: boolean) => Promise<void> }) {
-  const [saving, setSaving] = useState(false);
-  const [failure, setFailure] = useState<string | null>(null);
-  if (!session) return null;
-  const finish = async (cancel: boolean) => { if (saving) return; setSaving(true); setFailure(null); try { await onFinish(cancel); } catch { setFailure("Sesiunea nu a putut fi actualizată. Încearcă din nou."); } finally { setSaving(false); } };
-  return <Modal titleId="manage-session-title" busy={saving} onClose={onClose} size="sm"><section><div className="flex items-start justify-between"><div><p className="text-sm text-[#e7a52d]">{session.status === "scheduled" ? "Sesiune programată" : "Sesiune activă"}</p><h2 id="manage-session-title" className="mt-1 text-2xl font-bold text-white">{session.device_name}</h2></div></div><div className="mt-5 rounded-xl border border-white/10 bg-white/[.035] p-4 text-sm"><p className="font-medium text-white">{session.primary_user_name}</p><p className="mt-1 text-white/52">{formatOraDate(session.starts_at)} · {formatOraTime(session.starts_at)}{session.ends_at ? ` – ${formatOraTime(session.ends_at)}` : ""}</p></div>{failure ? <p role="alert" className="mt-4 text-sm text-red-200">{failure}</p> : null}<div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end"><button type="button" onClick={() => void finish(true)} disabled={saving} className="h-10 cursor-pointer rounded-xl border border-red-400/35 px-4 text-sm font-semibold text-red-300 disabled:opacity-50">Anulează sesiunea</button><button type="button" onClick={() => void finish(false)} disabled={saving} className="h-10 cursor-pointer rounded-xl bg-[#e7a52d] px-4 text-sm font-bold text-[#291906] disabled:opacity-50">{saving ? "Se salvează…" : "Încheie sesiunea"}</button></div></section></Modal>;
 }

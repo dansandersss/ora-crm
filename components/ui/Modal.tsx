@@ -24,7 +24,7 @@ export function Modal({titleId,ariaLabel,busy=false,onClose,children,className="
   return()=>{dialog.close();if(--openCount===0)document.body.style.overflow=previousOverflow;if(previous?.isConnected)previous.focus({preventScroll:true});};
  },[]);
  return <dialog ref={ref} aria-labelledby={titleId} aria-label={titleId?undefined:ariaLabel} aria-busy={busy}
-  onCancel={event=>{event.preventDefault();if(!busy)onClose();}}
+  onCancel={event=>{if(event.target!==event.currentTarget)return;event.preventDefault();if(!busy)onClose();}}
   onClick={event=>{if(event.target!==event.currentTarget||busy)return;const r=event.currentTarget.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)onClose();}}
   style={{backdropFilter:"blur(36px) saturate(150%)",WebkitBackdropFilter:"blur(36px) saturate(150%)"}}
   className={`ora-modal ora-modal-${size} ora-modal-${variant} ${className}`}>

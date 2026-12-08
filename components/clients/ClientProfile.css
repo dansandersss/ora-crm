@@ -71,8 +71,8 @@
 .client-profile .client-action-tile[data-danger="true"] { color:#e29b8d; }
 [data-ora-workspace-theme="light"] .client-profile .client-action-tile[data-danger="true"] { color:#9b3c2c; }
 .client-profile .client-action-tile:disabled { opacity:.4; cursor:not-allowed; }
-.client-account-actions { margin-top:24px; padding-top:20px; border-top:1px solid var(--ora-ui-border); }
-.client-edit-action { display:inline-flex; align-items:center; min-height:44px; margin-bottom:10px; color:var(--ora-ui-gold); font-size:12px; font-weight:500; cursor:pointer; }
+.client-account-actions { display:grid; gap:12px; margin-top:24px; padding-top:20px; border-top:1px solid var(--ora-ui-border); }
+.client-edit-action { display:flex; align-items:center; justify-content:center; width:100%; padding:10px 14px; border:1px solid var(--ora-ui-border); border-radius:12px; min-height:44px; color:var(--ora-ui-gold); font-size:12px; font-weight:500; cursor:pointer; }
 .client-edit-action:hover { text-decoration:underline; text-underline-offset:4px; }
 .client-status-action { display:flex; align-items:center; gap:12px; width:100%; padding:14px; border:1px solid #b05f5340; border-radius:12px; color:#e29b8d; background:#a8442b0e; text-align:left; cursor:pointer; transition:border-color .2s,background-color .2s; }
 .client-status-action:hover { border-color:#b05f5380; background:#a8442b18; }

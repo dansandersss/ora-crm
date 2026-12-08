@@ -7,16 +7,17 @@ import { BorderTrace } from "@/components/ui/BorderTrace";
 import { oraGlassStyle } from "@/lib/theme";
 import { ArrowUpRight, CalendarClock, Film, Monitor, Plus, Users } from "lucide-react";
 import { formatDuration, formatOraDate, formatOraTime } from "@/lib/dashboard/format";
-import type { SessionRecord, SessionStation } from "@/lib/sessions/types";
+import type { SessionParty, SessionRecord, SessionStation } from "@/lib/sessions/types";
 
 type StationCardProps = {
   station: SessionStation;
   session?: SessionRecord;
+  party?: SessionParty;
   onCreate: (station: SessionStation) => void;
   onManage: (session: SessionRecord) => void;
 };
 
-export function StationSessionCard({ station, session, onCreate, onManage }: StationCardProps) {
+export function StationSessionCard({ station, session, party, onCreate, onManage }: StationCardProps) {
   const isPs5 = station.device_type === "ps5";
   const active = session?.status === "active" || session?.status === "paused";
   const reserved = session?.status === "scheduled";
@@ -38,6 +39,7 @@ export function StationSessionCard({ station, session, onCreate, onManage }: Sta
         <ClientAvatar className="session-avatar" size="sm" name={session.primary_user_name} avatarUrl={session.primary_user_avatar_url} />
         <div><p>{session.primary_user_name || "Client ORA"}</p><span>{session.participant_count > 1 ? <><Users size={12} />{session.participant_count} participanți</> : session.primary_user_phone || "Sesiune individuală"}</span></div>
       </div> : <p className="session-card-description">{unavailable ? "Stația nu este disponibilă pentru o sesiune nouă." : "Pregătită pentru următoarea rundă."}</p>}
+      {party ? <p className="session-party-badge"><Users size={13} />Party · {party.members.length} jucători · {party.host_name || "ORA"}</p> : null}
       {session ? <div className="session-timing"><p><CalendarClock size={14} />{reserved ? `${formatOraDate(session.starts_at)} · ` : ""}{formatOraTime(session.starts_at)}{session.ends_at ? ` — ${formatOraTime(session.ends_at)}` : ""}</p>{active && session.ends_at ? session.status === "paused" ? <p className="session-remaining">Sesiune în pauză</p> : <RemainingTime endsAt={session.ends_at} /> : null}</div> : null}
       <button type="button" className={`session-card-action ${active ? "is-primary" : ""}`} disabled={!session && unavailable} onClick={() => session ? onManage(session) : onCreate(station)}>{session ? "Gestionează sesiunea" : "Începe o sesiune"}{session ? <ArrowUpRight size={16} /> : <Plus size={16} />}</button>
     </div>

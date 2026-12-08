@@ -35,3 +35,21 @@ export type SessionCustomer = {
 };
 
 export type SessionFilter = "all" | "pc" | "ps5" | "cinema";
+
+
+export type SessionPartyMember = {
+  id: string; user_id: string; name: string | null; avatar_url: string | null;
+  role: 'host' | 'member'; membership_status: 'joined' | 'invited'; session_id: string;
+  device_name: string | null; device_type: string | null; session_status: string | null;
+  ends_at: string | null; paused_at: string | null; remaining_seconds: number; shared_station_host_session_id?: string | null;
+};
+export type SessionParty = {
+  party_id: string; host_session_id: string; host_name: string | null;
+  join_code: string; party_status: 'forming' | 'active'; max_members: number;
+  created_at: string; members: SessionPartyMember[];
+};
+
+export type PartyAction = { action: 'create' | 'add' | 'remove' | 'close'; memberSessionId?: string; memberId?: string };
+
+export type PrepaidPartyCustomer = { user_id: string; full_name: string | null; phone: string; prepaid_minutes: number };
+export type AddPrepaidPartyMember = { hostSessionId: string; userId: string; minutes: number; requestId: string };

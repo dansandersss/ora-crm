@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useVisiblePolling } from "./useVisiblePolling";
 import { createClient } from "@/lib/supabase/client";
 import type { AdjustmentInput, ClientWallet, ClientDetail, ClientFormValues, ClientSession, ClientStatus } from "@/lib/clients/types";
 import { normalizeClientPhone } from "@/lib/clients/phone";
@@ -70,15 +71,9 @@ export function useClientProfile(clientId: string) {
     return () => { window.clearTimeout(timer); requestSequence.current += 1; };
   }, [refresh]);
 
-  useEffect(() => {
-    const update = () => { if (document.visibilityState === "visible" && inFlight.current === 0) void refresh(true); };
-    const onActivity = () => { if (document.visibilityState === "visible" && inFlight.current === 0) void refresh(true, true); };
-    const interval = window.setInterval(update, 30000);
-    window.addEventListener("focus", update);
-    window.addEventListener("ora:activity", onActivity);
-    document.addEventListener("visibilitychange", update);
-    return () => { window.clearInterval(interval); window.removeEventListener("focus", update); window.removeEventListener("ora:activity", onActivity); document.removeEventListener("visibilitychange", update); };
-  }, [refresh]);
+  const poll = useCallback(() => { if (inFlight.current === 0) void refresh(true); }, [refresh]);
+  const onActivity = useCallback(() => { if (inFlight.current === 0) void refresh(true, true); }, [refresh]);
+  useVisiblePolling(poll, 30_000, onActivity);
 
   const loadMore = useCallback(async () => {
     if (moreBusy.current) return;

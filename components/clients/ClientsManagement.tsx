@@ -17,6 +17,7 @@ import { getClientLiveState, getClientSessionRemaining } from "@/lib/clients/liv
 import { formatDuration, formatOraDate } from "@/lib/dashboard/format";
 import type { ClientDetail, ClientFormValues, ClientListItem, ClientLiveSession, ClientWallet } from "@/lib/clients/types";
 import { ClientAvatar, ClientStatusBadge } from "./ClientAvatar";
+import { ClientAccess } from "./ClientAccess";
 import { ClientFormModal } from "./ClientFormModal";
 import "@/components/ui/Workspace.css";
 import "./Clients.css";
@@ -166,7 +167,10 @@ function ClientPreviewPanel({ id, onClose, getDetail, getWallet }: { id: string;
         <PreviewStat label="Timp total jucat" value={`${Math.floor(client.total_spent_seconds / 3600)}h ${Math.floor((client.total_spent_seconds % 3600) / 60)} min`} />
         <PreviewStat label="Ultima vizită" value={client.last_visit_at ? formatOraDate(client.last_visit_at) : "—"} />
       </div>
-      <Link href={`/clients/${id}`} onClick={onClose} className="clients-profile-link">Vezi profilul complet<ChevronRight size={17} aria-hidden="true" /></Link>
+      <div className="clients-preview-actions">
+        <ClientAccess userId={client.id} name={client.full_name} phone={client.phone} disabled={client.status !== "active"} />
+        <Link href={`/clients/${id}`} onClick={onClose} className="clients-profile-link">Vezi profilul complet<ChevronRight size={17} aria-hidden="true" /></Link>
+      </div>
     </> : <p role="alert" className="clients-preview-error">{error ?? "Clientul nu a fost găsit."}</p>}
   </Modal>;
 }

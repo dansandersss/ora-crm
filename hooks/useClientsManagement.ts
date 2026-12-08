@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useVisiblePolling } from "./useVisiblePolling";
 import { createClient } from "@/lib/supabase/client";
 import type { ClientWallet, ClientCounts, ClientDetail, ClientFormValues, ClientListItem, ClientSession, ClientStatus } from "@/lib/clients/types";
 import { normalizeClientPhone } from "@/lib/clients/phone";
@@ -43,14 +44,8 @@ export function useClientsManagement() {
     const timer = window.setTimeout(() => { void refetch(); }, 0);
     return () => { window.clearTimeout(timer); requestId.current += 1; };
   }, [refetch]);
-  useEffect(() => {
-    const update = () => { if (document.visibilityState === "visible" && inFlight.current === 0) void refetch(true); };
-    const interval = window.setInterval(update, 8000);
-    window.addEventListener("focus", update);
-    window.addEventListener("ora:activity", update);
-    document.addEventListener("visibilitychange", update);
-    return () => { window.clearInterval(interval); window.removeEventListener("focus", update); window.removeEventListener("ora:activity", update); document.removeEventListener("visibilitychange", update); };
-  }, [refetch]);
+  const poll = useCallback(() => { if (inFlight.current === 0) void refetch(true); }, [refetch]);
+  useVisiblePolling(poll, 8_000);
   const getDetail = useCallback(async (id: string) => { const { data, error: rpcError } = await supabase.rpc("get_crm_client_detail", { p_client_id: id }); if (rpcError) throw rpcError; return (data?.[0] ?? null) as ClientDetail | null; }, [supabase]);
   const getHistory = useCallback(async (id: string, historyPage: number) => { const { data, error: rpcError } = await supabase.rpc("get_crm_client_history", { p_client_id: id, p_limit: 5, p_offset: historyPage * 5 }); if (rpcError) throw rpcError; return (data ?? []) as ClientSession[]; }, [supabase]);
   const getWallet = useCallback(async (id: string) => { const { data, error: rpcError } = await supabase.rpc("get_crm_client_wallet", { p_client_id: id }); if (rpcError) throw rpcError; return data as ClientWallet; }, [supabase]);

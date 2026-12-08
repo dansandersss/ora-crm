@@ -14,6 +14,7 @@ import { getThemeSnapshot, oraGlassStyle, subscribeToTheme, type OraTheme } from
 import { formatDuration, formatMdl, formatOraDate, formatOraTime } from "@/lib/dashboard/format";
 import type { ClientDetail, ClientSession } from "@/lib/clients/types";
 import { ClientActiveSessionStat } from "./ClientActiveSessionStat";
+import { ClientAccess } from "./ClientAccess";
 import { ClientBalanceActions } from "./ClientBalanceActions";
 import { ClientAvatar, ClientStatusBadge } from "./ClientAvatar";
 import { ClientFormModal } from "./ClientFormModal";
@@ -143,6 +144,7 @@ function QuickActions({ client, onEdit, onStatus, balanceActions, refreshing, on
     <div className="client-quick-actions-heading"><h2 id="quick-actions-title">Acțiuni <span>rapide</span></h2><button type="button" className="client-profile-refresh" aria-label="Reîncarcă profilul" disabled={refreshing} onClick={onRefresh}><RefreshCw size={16} className={refreshing ? "animate-spin" : undefined} /></button></div>
     {balanceActions}
     <div className="client-account-actions">
+      <ClientAccess userId={client.id} name={client.full_name} phone={client.phone} disabled={blocked} />
       <button type="button" onClick={onEdit} className="client-edit-action">Editează datele clientului</button>
       <button type="button" onClick={onStatus} className={`client-status-action ${blocked ? "is-unblock" : "is-block"}`}>
         <span aria-hidden="true" className="client-status-icon" style={{ WebkitMask: `url(${blocked ? "/assets/right-chevron.svg" : "/assets/block.svg"}) center / contain no-repeat`, mask: `url(${blocked ? "/assets/right-chevron.svg" : "/assets/block.svg"}) center / contain no-repeat` }} />

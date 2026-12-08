@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useVisiblePolling } from "./useVisiblePolling";
 import { createClient } from "@/lib/supabase/client";
 import type {
   DashboardActiveSession,
@@ -46,13 +47,10 @@ function usePollingQuery<T>(query: () => Promise<T>, intervalMs: number | null):
 
   useEffect(() => {
     void refetch();
-    const update = () => { if (document.visibilityState === "visible" && inFlight.current === 0) void refetch(); };
-    const interval = intervalMs ? window.setInterval(update, intervalMs) : undefined;
-    window.addEventListener("focus", update);
-    window.addEventListener("ora:activity", update);
-    document.addEventListener("visibilitychange", update);
-    return () => { window.clearInterval(interval); window.removeEventListener("focus", update); window.removeEventListener("ora:activity", update); document.removeEventListener("visibilitychange", update); requestSequence.current += 1; };
-  }, [intervalMs, refetch]);
+    return () => { requestSequence.current += 1; };
+  }, [refetch]);
+  const poll = useCallback(() => { if (inFlight.current === 0) void refetch(); }, [refetch]);
+  useVisiblePolling(poll, intervalMs);
 
   return { ...state, refetch };
 }

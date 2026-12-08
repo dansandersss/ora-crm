@@ -1,12 +1,15 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useVisiblePolling } from "./useVisiblePolling";
 import { createClient } from "@/lib/supabase/client";
-import type { SessionCustomer, SessionRecord, SessionStation } from "@/lib/sessions/types";
+import type { AddPrepaidPartyMember, PrepaidPartyCustomer, PartyAction, SessionCustomer, SessionParty, SessionRecord, SessionStation } from "@/lib/sessions/types";
 
 export function useSessionsManagement() {
   const supabase = useMemo(() => createClient(), []);
   const [records, setRecords] = useState<SessionRecord[]>([]);
+  const [parties, setParties] = useState<SessionParty[]>([]);
+  const [partyError, setPartyError] = useState<string | null>(null);
   const [stations, setStations] = useState<SessionStation[]>([]);
   const [loading, setLoading] = useState(true);
   const [hasLoaded, setHasLoaded] = useState(false);
@@ -20,13 +23,16 @@ export function useSessionsManagement() {
     setLoading(true);
     setError(null);
     try {
-      const [recordsResult, stationsResult] = await Promise.all([
+      const [recordsResult, stationsResult, partiesResult] = await Promise.all([
         supabase.rpc("get_crm_sessions_v2", { p_kind: null }),
         supabase.rpc("get_crm_session_stations"),
+        supabase.rpc("get_crm_session_parties"),
       ]);
       if (recordsResult.error) throw recordsResult.error;
       if (stationsResult.error) throw stationsResult.error;
       if (request !== sequence.current) return;
+      if (partiesResult.error) setPartyError("Grupurile Party nu au putut fi actualizate.");
+      else { setParties((partiesResult.data ?? []) as SessionParty[]); setPartyError(null); }
       setRecords((recordsResult.data ?? []) as SessionRecord[]);
       setStations((stationsResult.data ?? []) as SessionStation[]);
       setHasLoaded(true);
@@ -46,14 +52,8 @@ export function useSessionsManagement() {
     return () => { window.clearTimeout(timeout); sequence.current += 1; };
   }, [refetch]);
 
-  useEffect(() => {
-    const update = () => { if (document.visibilityState === "visible" && inFlight.current === 0) void refetch(); };
-    const interval = window.setInterval(update, 30_000);
-    window.addEventListener("focus", update);
-    window.addEventListener("ora:activity", update);
-    document.addEventListener("visibilitychange", update);
-    return () => { window.clearInterval(interval); window.removeEventListener("focus", update); window.removeEventListener("ora:activity", update); document.removeEventListener("visibilitychange", update); };
-  }, [refetch]);
+  const poll = useCallback(() => { if (inFlight.current === 0) void refetch(); }, [refetch]);
+  useVisiblePolling(poll, 5_000);
 
   const searchCustomers = useCallback(async (search: string) => {
     const { data, error: rpcError } = await supabase.rpc("get_crm_session_customers", { p_search: search || null });
@@ -116,5 +116,25 @@ export function useSessionsManagement() {
     await refetch();
   }, [refetch, supabase]);
 
-  return { records, stations, loading, hasLoaded, initialLoading: loading && !hasLoaded, refreshing: loading && hasLoaded, error, refetch, searchCustomers, createGamingSession, recordGamingSession, createMovieNight, finishGamingSession };
+  const manageParty = useCallback(async (sessionId: string, input: PartyAction) => {
+    const { error } = await supabase.rpc("manage_crm_session_party", {
+      p_session_id: sessionId, p_action: input.action,
+      p_member_session_id: input.memberSessionId ?? null, p_member_id: input.memberId ?? null,
+    });
+    if (error) throw error;
+    await refetch();
+  }, [refetch, supabase]);
+
+  const searchPrepaidPartyCustomers = useCallback(async (search: string) => {
+    const {data,error} = await supabase.rpc("get_crm_prepaid_party_customers",{p_search:search});
+    if(error) throw error;
+    return (data ?? []) as PrepaidPartyCustomer[];
+  },[supabase]);
+  const addPrepaidPartyMember = useCallback(async (input: AddPrepaidPartyMember) => {
+    const {error} = await supabase.rpc("add_crm_prepaid_party_member",{p_host_session_id:input.hostSessionId,p_user_id:input.userId,p_minutes:input.minutes,p_request_id:input.requestId});
+    if(error) throw error;
+    await refetch();
+  },[refetch,supabase]);
+
+  return { searchPrepaidPartyCustomers, addPrepaidPartyMember, manageParty, records, parties, partyError, stations, loading, hasLoaded, initialLoading: loading && !hasLoaded, refreshing: loading && hasLoaded, error, refetch, searchCustomers, createGamingSession, recordGamingSession, createMovieNight, finishGamingSession };
 }
